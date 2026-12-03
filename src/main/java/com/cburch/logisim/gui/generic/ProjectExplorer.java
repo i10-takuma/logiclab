@@ -287,7 +287,7 @@ public class ProjectExplorer extends JTree implements LocaleListener {
         boolean hasFocus) {
       java.awt.Component ret = super.getTreeCellRendererComponent(tree, value, selected, expanded, leaf, row, hasFocus);
       final var plainFont = AppPreferences.getScaledFont(ret.getFont());
-      final var boldFont = new Font(plainFont.getFontName(), Font.BOLD, plainFont.getSize());
+      final var boldFont = plainFont.deriveFont(Font.BOLD);
       ret.setFont(plainFont);
       if (ret instanceof JComponent comp) {
         comp.setToolTipText(null);

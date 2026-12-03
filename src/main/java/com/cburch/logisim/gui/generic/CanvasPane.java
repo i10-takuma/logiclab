@@ -131,41 +131,42 @@ public class CanvasPane extends JScrollPane {
     }
   }
 
+  // A touchpad sends a stream of wheel notches while the fingers move, so one notch must move
+  // the view only a short distance.
+  private static final int WHEEL_PAN_PIXELS = 24;
+  // Zoom ratio per wheel notch; ten notches of finger travel scale the view by about 2.
+  public static final double WHEEL_ZOOM_RATIO = 1.07;
+
+  /** Scrolls the view with a two-finger swipe: vertical, or horizontal while Shift is down. */
+  public void panByWheel(MouseWheelEvent mwe) {
+    panBy(mwe.isShiftDown() ? getHorizontalScrollBar() : getVerticalScrollBar(),
+        mwe.getPreciseWheelRotation());
+  }
+
+  /** Scrolls the view by the given number of wheel notches; negative is up or left. */
+  public void panBy(JScrollBar bar, double notches) {
+    bar.setValue(bar.getValue() + (int) Math.round(notches * WHEEL_PAN_PIXELS));
+  }
+
+  /** Zooms continuously around the cursor with Ctrl and a two-finger swipe. */
+  public void zoomByWheel(MouseWheelEvent mwe) {
+    if (zoomModel == null) return;
+    final var opts = zoomModel.getZoomOptions();
+    final var min = opts.get(0) / 100.0;
+    final var max = opts.get(opts.size() - 1) / 100.0;
+    final var zoom =
+        zoomModel.getZoomFactor() * Math.pow(WHEEL_ZOOM_RATIO, -mwe.getPreciseWheelRotation());
+    zoomModel.setZoomFactor(Math.max(min, Math.min(max, zoom)), mwe);
+  }
+
   private class ZoomListener implements MouseWheelListener {
     @Override
     public void mouseWheelMoved(MouseWheelEvent mwe) {
       if (mwe.isControlDown()) {
-        var zoom = zoomModel.getZoomFactor();
-        final var opts = zoomModel.getZoomOptions();
-        if (mwe.getWheelRotation() < 0) { // ZOOM IN
-          zoom += 0.1;
-          final var max = opts.get(opts.size() - 1) / 100.0;
-          zoomModel.setZoomFactor(Math.min(zoom, max), mwe);
-        } else { // ZOOM OUT
-          zoom -= 0.1;
-          final var min = opts.get(0) / 100.0;
-          zoomModel.setZoomFactor(Math.max(zoom, min), mwe);
-        }
-      } else if (mwe.isShiftDown()) {
-        getHorizontalScrollBar()
-            .setValue(scrollValue(getHorizontalScrollBar(), mwe.getWheelRotation()));
+        zoomByWheel(mwe);
       } else {
-        getVerticalScrollBar()
-            .setValue(scrollValue(getVerticalScrollBar(), mwe.getWheelRotation()));
+        panByWheel(mwe);
       }
-    }
-
-    private int scrollValue(JScrollBar bar, int val) {
-      if (val > 0) {
-        if (bar.getValue() < bar.getMaximum() + val * 2 * bar.getBlockIncrement()) {
-          return bar.getValue() + val * 2 * bar.getBlockIncrement();
-        }
-      } else {
-        if (bar.getValue() > bar.getMinimum() + val * 2 * bar.getBlockIncrement()) {
-          return bar.getValue() + val * 2 * bar.getBlockIncrement();
-        }
-      }
-      return 0;
     }
   }
 }

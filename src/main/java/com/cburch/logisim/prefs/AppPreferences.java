@@ -20,11 +20,11 @@ import com.cburch.logisim.fpga.hdlgenerator.HdlGeneratorFactory;
 import com.cburch.logisim.gui.menu.Menu;
 import com.cburch.logisim.gui.menu.MenuItemImpl;
 import com.cburch.logisim.gui.start.Startup;
+import com.cburch.logisim.gui.theme.KentouLightLaf;
 import com.cburch.logisim.instance.StdAttr;
 import com.cburch.logisim.util.LocaleListener;
 import com.cburch.logisim.util.LocaleManager;
 import com.cburch.logisim.util.PropertyChangeWeakSupport;
-import com.formdev.flatlaf.FlatIntelliJLaf;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Container;
@@ -707,7 +707,7 @@ public class AppPreferences {
       create(new PrefMonitorBoolean("useHeaderBar", true));
 
   public static final PrefMonitor<String> LookAndFeel =
-      create(new PrefMonitorString("LookAndFeel", FlatIntelliJLaf.class.getName()));
+      create(new PrefMonitorString("LookAndFeel", KentouLightLaf.class.getName()));
 
   // Main writes this key for new installs before this class is loaded, so it must be a constant.
   public static final String FOLLOW_SYSTEM_THEME_KEY = "FollowSystemTheme";

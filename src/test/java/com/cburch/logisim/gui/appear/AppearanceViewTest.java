@@ -29,6 +29,7 @@ import com.cburch.logisim.data.AttributeSet;
 import com.cburch.logisim.data.AttributeSets;
 import com.cburch.logisim.file.LogisimFile;
 import com.cburch.logisim.gui.generic.AttrTable;
+import com.cburch.logisim.gui.generic.CanvasPane;
 import com.cburch.logisim.gui.main.AttrTableCircuitModel;
 import com.cburch.logisim.instance.StdAttr;
 import com.cburch.logisim.proj.Project;
@@ -162,7 +163,11 @@ class AppearanceViewTest {
 
           final var zoom = view.getZoomModel().getZoomFactor();
           final var after = viewport.getViewPosition();
-          assertEquals(1.5 - rotation * 0.1, zoom, 1.0e-6);
+          // The wheel scales the zoom by a fixed ratio per notch.
+          final var expected = fromCanvas
+              ? 1.5 - rotation * 0.1
+              : 1.5 * Math.pow(CanvasPane.WHEEL_ZOOM_RATIO, -rotation);
+          assertEquals(expected, zoom, 1.0e-6);
           assertEquals(pointX, (after.x + cursor.x) / zoom, 1.0 / zoom);
           assertEquals(pointY, (after.y + cursor.y) / zoom, 1.0 / zoom);
         });

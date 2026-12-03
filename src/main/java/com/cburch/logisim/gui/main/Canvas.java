@@ -74,7 +74,6 @@ import java.beans.PropertyChangeListener;
 import java.util.List;
 import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
-import javax.swing.JScrollBar;
 import javax.swing.JViewport;
 import javax.swing.Timer;
 import javax.swing.event.PopupMenuEvent;
@@ -964,10 +963,8 @@ public class Canvas extends JPanel implements LocaleListener, CanvasPaneContents
       int button = e.getButton();
       if (button >= 4 && button <= 7) {
         if (canvasPane != null) {
-          final var bar = canvasPane.getHorizontalScrollBar();
-          int direction = (button == 4 || button == 6) ? -1 : 1;
-          int scrollAmount = bar.getUnitIncrement() * 10 * direction;
-          bar.setValue(bar.getValue() + scrollAmount);
+          final var direction = (button == 4 || button == 6) ? -1 : 1;
+          canvasPane.panBy(canvasPane.getHorizontalScrollBar(), direction);
         }
         return;
       }
@@ -1038,18 +1035,13 @@ public class Canvas extends JPanel implements LocaleListener, CanvasPaneContents
     public void mouseWheelMoved(MouseWheelEvent mwe) {
       final var tool = proj.getTool();
       if (mwe.isControlDown()) {
-        repairMouseEvent(mwe);
-        doZoom(mwe.getPoint(), mwe.getWheelRotation() < 0);
+        canvasPane.zoomByWheel(mwe);
       } else if (tool instanceof PokeTool && ((PokeTool) tool).isScrollable()) {
         final var id = (mwe.getWheelRotation() < 0) ? KeyEvent.VK_UP : KeyEvent.VK_DOWN;
         final var e = new KeyEvent(mwe.getComponent(), KeyEvent.KEY_PRESSED, mwe.getWhen(), 0, id, '\0');
         tool.keyPressed(Canvas.this, e);
       } else {
-        if (mwe.isShiftDown()) {
-          canvasPane.getHorizontalScrollBar().setValue(scrollValue(canvasPane.getHorizontalScrollBar(), mwe.getWheelRotation()));
-        } else {
-          canvasPane.getVerticalScrollBar().setValue(scrollValue(canvasPane.getVerticalScrollBar(), mwe.getWheelRotation()));
-        }
+        canvasPane.panByWheel(mwe);
       }
     }
 
@@ -1083,19 +1075,6 @@ public class Canvas extends JPanel implements LocaleListener, CanvasPaneContents
       } else if (AppPreferences.CANVAS_BG_COLOR.isSource(event)) {
         setBackground(new Color(AppPreferences.CANVAS_BG_COLOR.get()));
       }
-    }
-
-    private int scrollValue(JScrollBar bar, int val) {
-      if (val > 0) {
-        if (bar.getValue() < bar.getMaximum() + val * 2 * bar.getBlockIncrement()) {
-          return bar.getValue() + val * 2 * bar.getBlockIncrement();
-        }
-      } else {
-        if (bar.getValue() > bar.getMinimum() + val * 2 * bar.getBlockIncrement()) {
-          return bar.getValue() + val * 2 * bar.getBlockIncrement();
-        }
-      }
-      return 0;
     }
   }
 

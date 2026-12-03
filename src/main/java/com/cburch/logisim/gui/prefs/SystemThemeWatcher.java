@@ -9,10 +9,10 @@
 
 package com.cburch.logisim.gui.prefs;
 
+import com.cburch.logisim.gui.theme.KentouDarkLaf;
+import com.cburch.logisim.gui.theme.KentouLightLaf;
 import com.cburch.logisim.prefs.AppPreferences;
 import com.cburch.logisim.util.SystemTheme;
-import com.formdev.flatlaf.FlatDarculaLaf;
-import com.formdev.flatlaf.FlatIntelliJLaf;
 import java.beans.PropertyChangeListener;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
@@ -71,8 +71,8 @@ public final class SystemThemeWatcher {
 
   static String rememberedLookAndFeel(Preferences node, boolean dark) {
     return dark
-        ? node.get(AppPreferences.DARK_LOOK_AND_FEEL_KEY, FlatDarculaLaf.class.getName())
-        : node.get(AppPreferences.LIGHT_LOOK_AND_FEEL_KEY, FlatIntelliJLaf.class.getName());
+        ? node.get(AppPreferences.DARK_LOOK_AND_FEEL_KEY, KentouDarkLaf.class.getName())
+        : node.get(AppPreferences.LIGHT_LOOK_AND_FEEL_KEY, KentouLightLaf.class.getName());
   }
 
   // Only reads the node, so an automatic switch never changes what the user chose.

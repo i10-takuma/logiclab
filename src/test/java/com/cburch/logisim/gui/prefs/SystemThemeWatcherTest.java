@@ -21,8 +21,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 class SystemThemeWatcherTest {
-  private static final String DEFAULT_LIGHT = "com.formdev.flatlaf.FlatIntelliJLaf";
-  private static final String DEFAULT_DARK = "com.formdev.flatlaf.FlatDarculaLaf";
+  private static final String DEFAULT_LIGHT = "com.cburch.logisim.gui.theme.KentouLightLaf";
+  private static final String DEFAULT_DARK = "com.cburch.logisim.gui.theme.KentouDarkLaf";
   private static final String OWN_LIGHT = "com.formdev.flatlaf.FlatLightLaf";
   private static final String OWN_DARK = "com.formdev.flatlaf.themes.FlatMacDarkLaf";
 
