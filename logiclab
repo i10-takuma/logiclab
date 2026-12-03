@@ -1,0 +1,26 @@
+#!/bin/sh
+# LogicLab を起動し、ブラウザで開く。
+# 使い方: logiclab [回路ファイル.circ]
+# 待ち受けは 127.0.0.1:8766 だけである。同じポートで動いているサーバがあれば、そのサーバを開く。
+DIR=$(cd "$(dirname "$0")" && pwd)
+PORT=8766
+URL="http://127.0.0.1:$PORT/"
+
+# 配布版はスクリプトと同じフォルダの logiclab.jar、ソースから作った場合は build/libs の jar を使う
+JAR="$DIR/logiclab.jar"
+[ -f "$JAR" ] || JAR=$(ls "$DIR"/build/libs/logisim-evolution-*-all.jar 2>/dev/null | head -n 1)
+if [ ! -f "$JAR" ]; then
+    echo "logiclab.jar が見つかりません。スクリプトと同じフォルダに置いてください。" >&2
+    exit 1
+fi
+
+if ! curl -s -o /dev/null "$URL"; then
+    if [ -n "$1" ]; then FILE=$(realpath "$1"); else FILE=""; fi
+    # ソースの画面のフォルダがあれば、そこから配信する。画面の修正がブラウザの再読み込みで反映される
+    WEB="$DIR/src/main/resources/web"
+    if [ -d "$WEB" ]; then OPT="-Dlogisim.web.dir=$WEB"; else OPT=""; fi
+    nohup java $OPT -jar "$JAR" --web --port "$PORT" $FILE >"$HOME/.logiclab.log" 2>&1 &
+    i=0
+    while ! curl -s -o /dev/null "$URL" && [ $i -lt 50 ]; do sleep 0.2; i=$((i + 1)); done
+fi
+xdg-open "$URL" >/dev/null 2>&1 || open "$URL" >/dev/null 2>&1 &
