@@ -121,11 +121,13 @@ function fileDialog({ save = false } = {}) {
 function apply(r, { fit = false, structural = true } = {}) {
     if (r.error) { notice(r.error, { kind: 'danger' }); return false; }
     const circuitChanged = app.state?.current !== r.state.current;
+    const listChanged = circuitChanged || String(app.state?.circuits) !== String(r.state.circuits);
     app.state = r.state;
     app.doc = r.doc;
     view.setDoc(r.doc, { fit: fit || circuitChanged });
     renderTop();
     renderCircuits();
+    if (listChanged) renderParts();
     truth.setPinValues(pinValues());
     if (structural || circuitChanged) truth.setCircuit(r.state.current);
     return true;
@@ -461,6 +463,7 @@ function buildPartSearch() {
 
 function renderParts() {
     const box = $('#parts');
+    const top = box.scrollTop;
     box.innerHTML = '';
     const q = app.filter;
     const cur = view.tool.kind === 'place' ? view.tool : null;
@@ -476,18 +479,25 @@ function renderParts() {
         box.appendChild(b);
     };
     const match = (p) => !q || `${p.label} ${p.tool}`.toLowerCase().includes(q);
+    // この回路ファイルの回路は、回路の追加と名前の変更に追従するよう app.state から作る。開いている回路自身は置けない
+    const subs = app.state.circuits.filter((n) => n !== app.state.current).map((n) => ({ lib: '#file', tool: n, label: n })).filter(match);
+    if (subs.length) {
+        box.appendChild(h('div', 'plib', 'この回路ファイルの回路'));
+        subs.forEach(part);
+    }
     const favs = FAVORITES.filter(match);
     if (favs.length) {
         box.appendChild(h('div', 'plib', 'よく使う'));
         favs.forEach(part);
     }
     for (const lib of app.library) {
-        if (lib.name === '#file' && !q) continue;
+        if (lib.name === '#file') continue;
         const tools = lib.tools.map(([tool, label]) => ({ lib: lib.name, tool, label })).filter(match);
         if (!tools.length) continue;
         box.appendChild(h('div', 'plib', lib.display));
         tools.forEach(part);
     }
+    box.scrollTop = top;
 }
 
 /** 部品を置くツールにする。ピンには使っていない名前を自動で付ける。 */

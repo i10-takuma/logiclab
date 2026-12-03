@@ -14,6 +14,7 @@ import com.cburch.logisim.circuit.CircuitAttributes;
 import com.cburch.logisim.circuit.CircuitMutation;
 import com.cburch.logisim.circuit.CircuitState;
 import com.cburch.logisim.circuit.Simulator;
+import com.cburch.logisim.circuit.SubcircuitFactory;
 import com.cburch.logisim.circuit.Wire;
 import com.cburch.logisim.comp.Component;
 import com.cburch.logisim.data.Attribute;
@@ -457,6 +458,10 @@ final class Session {
         case "add" -> {
           final var t = tool((String) op.get("lib"), (String) op.get("tool"));
           final var f = t.getFactory();
+          if (f instanceof SubcircuitFactory sf && !proj.getDependencies().canAdd(circ, sf.getSubcircuit())) {
+            throw new IllegalArgumentException(
+                "回路 " + sf.getSubcircuit().getName() + " は " + circ.getName() + " を含むため、" + circ.getName() + " に配置できません。");
+          }
           final var attrs = (AttributeSet) t.getAttributeSet().clone();
           if (op.get("attrs") instanceof Map<?, ?> am) {
             for (final var e : am.entrySet()) setAttr(attrs, (String) e.getKey(), String.valueOf(e.getValue()));
