@@ -25,6 +25,10 @@ import com.cburch.logisim.file.LoadFailedException;
 import com.cburch.logisim.file.Loader;
 import com.cburch.logisim.file.LogisimFile;
 import com.cburch.logisim.file.LogisimFileActions;
+import com.cburch.logisim.gui.log.ComponentSelector;
+import com.cburch.logisim.instance.InstanceFactory;
+import com.cburch.logisim.instance.InstancePoker;
+import com.cburch.logisim.instance.InstanceStateImpl;
 import com.cburch.logisim.instance.StdAttr;
 import com.cburch.logisim.proj.Project;
 import com.cburch.logisim.proj.ProjectActions;
@@ -33,6 +37,8 @@ import com.cburch.logisim.tools.AddTool;
 import com.cburch.logisim.tools.Library;
 import com.cburch.logisim.util.StringUtil;
 import com.cburch.logisim.util.SyntaxChecker;
+import java.awt.event.KeyEvent;
+import java.awt.event.MouseEvent;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -44,6 +50,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import javax.swing.JComboBox;
+import javax.swing.JPanel;
 
 /**
  * One open Logisim project and the operations the web API performs on it.
@@ -60,6 +67,7 @@ final class Session {
   private final Map<Integer, Object> byId = new HashMap<>();
   private int nextId = 1;
   private volatile int propagations;
+  private int docPropagations;
   // Bumped after each change; the client appends it to image URLs so the browser refetches them.
   private int version;
   // Differs between server runs, so the browser does not reuse images cached by an earlier run.
@@ -176,6 +184,8 @@ final class Session {
     m.put("canRedo", proj.getCanRedo());
     m.put("version", version);
     m.put("pendingAutosave", pendingAutosave == null ? null : pendingAutosave.getAbsolutePath());
+    final var sim = proj.getSimulator();
+    m.put("clock", Map.of("running", sim.isAutoTicking(), "hz", sim.getTickFrequency(), "present", hasClock()));
     return m;
   }
 
@@ -277,6 +287,11 @@ final class Session {
 
   Map<String, Object> circuitDoc() {
     final var circ = proj.getCurrentCircuit();
+    // Auto ticking propagates without an API call; stateful parts need new images.
+    if (propagations != docPropagations) {
+      docPropagations = propagations;
+      version++;
+    }
     final var state = proj.getCircuitState();
     // Drop ids of components that an edit or undo replaced.
     final Set<Object> live = Collections.newSetFromMap(new IdentityHashMap<>());
@@ -335,6 +350,7 @@ final class Session {
     final var label = comp.getAttributeSet().containsAttribute(StdAttr.LABEL)
         ? comp.getAttributeSet().getValue(StdAttr.LABEL) : null;
     m.put("label", label);
+    if (f != Pin.FACTORY && f instanceof InstanceFactory inf && inf.getInstancePokerClass() != null) m.put("poke", true);
     if (f == Pin.FACTORY) {
       final var input = Pin.FACTORY.isInputPin(com.cburch.logisim.instance.Instance.getInstanceFor(comp));
       m.put("pin", input ? "in" : "out");
@@ -566,6 +582,86 @@ final class Session {
     Pin.FACTORY.driveInputPin(st, next);
     st.fireInvalidated();
     settle();
+  }
+
+  // Source of the mouse and key events given to pokers; pokers read only the coordinates and keys.
+  private static final JPanel EVENT_SOURCE = new JPanel();
+  // Pokers of the gestures in progress: a press and its release go to the same poker instance.
+  private final Map<Component, InstancePoker> pokers = new IdentityHashMap<>();
+
+  /**
+   * Sends a mouse or key event to a component's poker, as the Swing poke tool does.
+   *
+   * @param kind "down", "drag", "up" (mouse, circuit coordinates x and y) or "key" (pressed,
+   *     typed and released in one call)
+   */
+  void pokeEvent(int id, String kind, int x, int y, int keyCode, String keyChar) {
+    final var comp = component(id);
+    if (!(comp.getFactory() instanceof InstanceFactory f) || f.getInstancePokerClass() == null) {
+      throw new IllegalArgumentException("この部品は操作できません。");
+    }
+    final var state = new InstanceStateImpl(proj.getCircuitState(), comp);
+    final var now = System.currentTimeMillis();
+    var poker = pokers.get(comp);
+    if (poker == null || "down".equals(kind)) {
+      try {
+        poker = f.getInstancePokerClass().getDeclaredConstructor().newInstance();
+      } catch (ReflectiveOperationException e) {
+        throw new IllegalStateException(e);
+      }
+      final var press = new MouseEvent(EVENT_SOURCE, MouseEvent.MOUSE_PRESSED, now, 0, x, y, 1, false);
+      if (!poker.init(state, press)) throw new IllegalArgumentException("この部品は、この位置では操作できません。");
+      pokers.put(comp, poker);
+    }
+    switch (kind) {
+      case "down" -> poker.mousePressed(state, new MouseEvent(EVENT_SOURCE, MouseEvent.MOUSE_PRESSED, now, 0, x, y, 1, false));
+      case "drag" -> poker.mouseDragged(state, new MouseEvent(EVENT_SOURCE, MouseEvent.MOUSE_DRAGGED, now, 0, x, y, 0, false));
+      case "up" -> {
+        poker.mouseReleased(state, new MouseEvent(EVENT_SOURCE, MouseEvent.MOUSE_RELEASED, now, 0, x, y, 1, false));
+        // Keyboards and memories keep their poker for typing; buttons are done.
+      }
+      case "key" -> {
+        final var ch = keyChar == null || keyChar.length() != 1 ? KeyEvent.CHAR_UNDEFINED : keyChar.charAt(0);
+        poker.keyPressed(state, new KeyEvent(EVENT_SOURCE, KeyEvent.KEY_PRESSED, now, 0, keyCode, ch));
+        if (ch != KeyEvent.CHAR_UNDEFINED) {
+          poker.keyTyped(state, new KeyEvent(EVENT_SOURCE, KeyEvent.KEY_TYPED, now, 0, KeyEvent.VK_UNDEFINED, ch));
+        }
+        poker.keyReleased(state, new KeyEvent(EVENT_SOURCE, KeyEvent.KEY_RELEASED, now, 0, keyCode, ch));
+      }
+      default -> throw new IllegalArgumentException("操作の種類 " + kind + " がありません。");
+    }
+    settle();
+  }
+
+  private boolean hasClock() {
+    final var cs = proj.getSimulator().getCircuitState();
+    if (cs == null) return false;
+    // findClocks returns null, not an empty list, for a circuit without clocks.
+    final var clocks = ComponentSelector.findClocks(cs.getCircuit());
+    return clocks != null && !clocks.isEmpty();
+  }
+
+  /**
+   * Starts or stops auto ticking, sets the tick frequency, or runs ticks. A clock that is high and
+   * low for one tick each completes one cycle in two ticks.
+   */
+  void clock(Boolean run, Double hz, Integer ticks) {
+    final var sim = proj.getSimulator();
+    if (hz != null) {
+      if (hz <= 0 || hz > 4096) throw new IllegalArgumentException("tick の周波数は 0 より大きく 4096 Hz 以下にしてください。");
+      sim.setTickFrequency(hz);
+    }
+    // Simulator asks for a clock in a Swing dialog when the circuit has none.
+    if ((Boolean.TRUE.equals(run) || ticks != null) && !hasClock()) {
+      throw new IllegalArgumentException("実行中の回路にクロックがありません。部品の一覧の「クロック」を配置してください。");
+    }
+    if (run != null) sim.setAutoTicking(run);
+    if (ticks != null) {
+      final var before = propagations;
+      sim.tick(ticks);
+      waitForPropagation(before);
+      version++;
+    }
   }
 
   void resetSimulation() {

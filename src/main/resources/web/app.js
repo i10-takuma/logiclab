@@ -154,6 +154,70 @@ async function poke(id, value) {
     apply(await api('/api/poke', value == null ? { id } : { id, value }), { structural: false });
 }
 
+// ボタン・ジョイスティック・キーボードなどの部品への操作。押した部品は、キーボードの入力先にもなる
+let keyTarget = null;
+let pokeChain = Promise.resolve();
+let nextDrag = null;
+function pokeEvent(id, kind, p = {}) {
+    if (kind === 'down') keyTarget = id;
+    // ドラッグは、送っていない最後の位置だけを送る
+    if (kind === 'drag') {
+        const queued = nextDrag;
+        nextDrag = { id, p };
+        if (queued) return pokeChain;
+        pokeChain = pokeChain.then(async () => {
+            const d = nextDrag;
+            nextDrag = null;
+            if (d) apply(await api('/api/pokeEvent', { id: d.id, kind: 'drag', ...d.p }), { structural: false });
+        });
+        return pokeChain;
+    }
+    // 押すと離すの順番を保つため、前の操作の応答を待ってから送る
+    pokeChain = pokeChain.then(async () => {
+        const r = await api('/api/pokeEvent', { id, kind, ...p });
+        apply(r, { structural: false });
+    });
+    return pokeChain;
+}
+
+// ---------- クロック ----------
+
+const HZ = [0.5, 1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096];
+let running = false;
+
+async function clock(body) {
+    const r = await api('/api/clock', body);
+    apply(r, { structural: false });
+}
+
+/** 自動 tick の間、回路図を一定の間隔で読み直す。読み直しは、前の応答が届いてから行う。 */
+async function follow() {
+    while (app.state.clock.running) {
+        const t0 = performance.now();
+        const r = await api('/api/doc');
+        if (r.error) break;
+        apply(r, { structural: false });
+        await new Promise((res) => setTimeout(res, Math.max(0, 50 - (performance.now() - t0))));
+    }
+    running = false;
+}
+
+function renderClock() {
+    const c = app.state.clock;
+    app.runBtn.firstChild.textContent = c.running ? 'pause' : 'play_arrow';
+    app.runBtn.title = c.running ? 'クロックを止める (Enter)' : 'クロックを動かす (Enter)';
+    app.runBtn.classList.toggle('spot', c.running);
+    app.runBtn.disabled = app.stepBtn.disabled = !c.present;
+    if (app.hz !== c.hz) {
+        app.hz = c.hz;
+        const p = pick({ choices: HZ.map((v) => ({ v, label: `${v} Hz` })), value: c.hz, onChange: (v) => clock({ hz: Number(v) }) });
+        p.title = 'tick の周波数。クロックの 1 周期は 2 tick';
+        app.hzPick.replaceWith(p);
+        app.hzPick = p;
+    }
+    if (c.running && !running) { running = true; follow(); }
+}
+
 /** 真理値表の行を押したとき。名前が一致する入力ピンを、その行の値にする。 */
 async function setInputs(vals) {
     let last = null;
@@ -239,6 +303,12 @@ function buildTop() {
     app.undoBtn = btn('undo', '元に戻す (Ctrl+Z)', undo, 'icon');
     app.redoBtn = btn('redo', 'やり直す (Ctrl+Shift+Z)', redo, 'icon');
     acts.appendChild(h('div', 'gap'));
+    app.runBtn = btn('play_arrow', 'クロックを動かす (Enter)', () => clock({ run: !app.state.clock.running }), 'icon');
+    app.stepBtn = btn('skip_next', '1 tick 進める (.)', () => clock({ ticks: 1 }), 'icon');
+    app.hzPick = h('span');
+    acts.appendChild(app.hzPick);
+    btn('restart_alt', 'シミュレーションを初期状態に戻す', async () => apply(await api('/api/reset', {}), { structural: false }), 'icon');
+    acts.appendChild(h('div', 'gap'));
     modeSeg = seg({
         choices: [{ v: 'edit', label: '編集', icon: 'edit' }, { v: 'sim', label: '操作', icon: 'touch_app' }],
         value: app.mode,
@@ -279,6 +349,7 @@ function renderTop() {
     $('#dirty').hidden = !app.state.dirty;
     app.undoBtn.disabled = !app.state.canUndo;
     app.redoBtn.disabled = !app.state.canRedo;
+    renderClock();
 }
 
 function setMode(m) {
@@ -601,6 +672,9 @@ function helpPanel() {
         ['Ctrl+B', '左のパネルを開閉する'],
         ['Ctrl+Alt+B', '右のパネルを開閉する'],
         ['Ctrl+J', '真理値表を開閉する'],
+        ['Enter', 'クロックを動かす / 止める(操作)'],
+        ['.', '1 tick 進める(操作)'],
+        ['ラベルのキー', 'ラベルが a や ArrowLeft のボタンを押す(操作)'],
     ];
     for (const [k, v] of K) keys.append(h('kbd', null, k), h('span', null, v));
     box.appendChild(keys);
@@ -640,7 +714,7 @@ function status(t) {
     $('#stMode').textContent = app.mode === 'edit' ? '編集' : '操作';
     const tool = t ?? view.tool;
     const hints = {
-        select: app.mode === 'edit' ? '部品を押して選ぶ。ドラッグで移動。端子からドラッグで配線' : '入力ピンを押すと 0 と 1 が切り替わる',
+        select: app.mode === 'edit' ? '部品を押して選ぶ。ドラッグで移動。端子からドラッグで配線' : '入力ピンを押すと 0 と 1 が切り替わる。ボタンなどの部品は押して操作する。Enter でクロックを動かす',
         wire: '端子を押してから、つなぐ先を押す。Esc でやめる',
         place: `${tool.label ?? '部品'} を置く位置を押す。Shift を押しながら置くと続けて置ける`,
     };
@@ -652,6 +726,7 @@ function status(t) {
 const view = new CircuitView($('#canvas'), {
     edit,
     poke: (id) => poke(id),
+    pokeEvent,
     onSelect: (ids, opt) => {
         if (opt?.focus === 'label') {
             const c = view.comp(ids[0]);
@@ -701,6 +776,9 @@ function bindKeys() {
         if (ctrl && k === 'b') { e.preventDefault(); return togglePanel(e.altKey ? 'sideOff' : 'leftOff'); }
         if (ctrl && k === 'j') { e.preventDefault(); return togglePanel('truthOff'); }
         if (ctrl) return;
+        if (app.mode === 'sim' && simKey(e, true)) return;
+        if (e.key === 'Enter' && app.mode === 'sim') { e.preventDefault(); return clock({ run: !app.state.clock.running }); }
+        if (e.key === '.' && app.mode === 'sim') return clock({ ticks: 1 });
         if (e.key === 'Tab') { e.preventDefault(); return setMode(app.mode === 'edit' ? 'sim' : 'edit'); }
         if (e.key === 'Escape') { view.setTool({ kind: 'select' }); return view.select([]); }
         if (k === 'f') return view.fit();
@@ -710,7 +788,40 @@ function bindKeys() {
         if (k === 'w') return view.setTool({ kind: 'wire' });
         if (k === 'r') return rotateSel();
     });
+    window.addEventListener('keyup', (e) => {
+        if (app.mode === 'sim' && !isTyping(e)) simKey(e, false);
+    });
 }
+
+/** ラベルがキーの名前(a、ArrowLeft、Space など)と一致するボタンを探す。 */
+function keyButton(e) {
+    const names = [e.key, e.code, e.key === ' ' ? 'Space' : null].filter(Boolean).map((n) => n.toLowerCase());
+    return app.doc.comps.find((c) => c.type === 'Button' && c.label && names.includes(c.label.toLowerCase()));
+}
+
+const heldKeys = new Set();
+
+/**
+ * 操作の状態のキー入力。ラベルが一致するボタンを押し、離す。一致するボタンが無く、最後に押した部品が
+ * キーボードの部品であれば、キーボードの部品へ送る。処理したら true を返す。
+ */
+function simKey(e, down) {
+    const b = keyButton(e);
+    if (b) {
+        e.preventDefault();
+        if (down && !heldKeys.has(b.id)) { heldKeys.add(b.id); pokeEvent(b.id, 'down', centerOf(b)); }
+        if (!down && heldKeys.has(b.id)) { heldKeys.delete(b.id); pokeEvent(b.id, 'up', centerOf(b)); }
+        return true;
+    }
+    const t = keyTarget != null ? view.comp(keyTarget) : null;
+    if (!down || t?.type !== 'Keyboard' || ['Tab', 'Escape'].includes(e.key)) return false;
+    e.preventDefault();
+    const keyCode = { Enter: 10, Backspace: 8, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40 }[e.key] ?? (e.key.length === 1 ? e.key.toUpperCase().charCodeAt(0) : 0);
+    pokeEvent(t.id, 'key', { keyCode, keyChar: e.key.length === 1 ? e.key : e.key === 'Enter' ? '\n' : e.key === 'Backspace' ? '\b' : undefined });
+    return true;
+}
+
+const centerOf = (c) => ({ x: c.bounds[0] + c.bounds[2] / 2, y: c.bounds[1] + c.bounds[3] / 2 });
 
 async function main() {
     applyLayout();

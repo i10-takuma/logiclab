@@ -196,6 +196,15 @@ public final class WebServer {
       case "poke":
         session.poke(((Number) b.get("id")).intValue(), (String) b.get("value"));
         return snapshot();
+      case "pokeEvent":
+        session.pokeEvent(((Number) b.get("id")).intValue(), (String) b.get("kind"),
+            b.get("x") instanceof Number x ? x.intValue() : 0, b.get("y") instanceof Number y ? y.intValue() : 0,
+            b.get("keyCode") instanceof Number k ? k.intValue() : 0, (String) b.get("keyChar"));
+        return snapshot();
+      case "clock":
+        session.clock((Boolean) b.get("run"), b.get("hz") instanceof Number h ? h.doubleValue() : null,
+            b.get("ticks") instanceof Number t ? t.intValue() : null);
+        return snapshot();
       case "reset":
         session.resetSimulation();
         return snapshot();

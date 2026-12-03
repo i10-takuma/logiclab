@@ -33,6 +33,7 @@ export class CircuitView {
      * @param {object} o
      * @param {(ops:object[]) => Promise<any>} o.edit   編集の操作を送る
      * @param {(id:number) => void} o.poke              入力ピンを切り替える
+     * @param {(id:number, kind:string, p:object) => void} o.pokeEvent  ボタンなどの部品を押す・動かす・離す
      * @param {(ids:number[], opt?:object) => void} o.onSelect
      * @param {(t:object) => void} o.onTool
      * @param {(p:{x:number,y:number}) => void} o.onCursor
@@ -213,6 +214,12 @@ export class CircuitView {
             if (this.mode === 'sim') {
                 const c = this.hitComp(p);
                 if (c?.pin === 'in') return this.o.poke(c.id);
+                if (c?.poke) {
+                    // ボタンは押している間だけ 1 になる。離すまでの動きと離した位置を同じ部品へ送る
+                    this.drag = { poke: c.id };
+                    svg.setPointerCapture(e.pointerId);
+                    return this.o.pokeEvent(c.id, 'down', { x: Math.round(p.x), y: Math.round(p.y) });
+                }
                 return startPan();
             }
             const q = { x: snap(p.x), y: snap(p.y) };
@@ -258,6 +265,7 @@ export class CircuitView {
             this.cursor = p;
             this.o.onCursor?.({ x: snap(p.x), y: snap(p.y) });
             const d = this.drag;
+            if (d?.poke != null) return this.o.pokeEvent(d.poke, 'drag', { x: Math.round(p.x), y: Math.round(p.y) });
             if (d?.pan) {
                 this.view.x = d.vx - (e.clientX - d.cx) / this.view.s;
                 this.view.y = d.vy - (e.clientY - d.cy) / this.view.s;
@@ -289,6 +297,7 @@ export class CircuitView {
             svg.classList.remove('panning');
             if (!d) return;
             const p = this.world(e);
+            if (d.poke != null) return this.o.pokeEvent(d.poke, 'up', { x: Math.round(p.x), y: Math.round(p.y) });
             if (d.move && (d.dx || d.dy)) this.finishMove(d.dx, d.dy);
             if (d.box) {
                 const x0 = Math.min(d.a.x, d.b.x), x1 = Math.max(d.a.x, d.b.x);
@@ -425,7 +434,7 @@ export class CircuitView {
             const [bx, by, bw, bh] = c.bounds;
             const [ox, oy] = off(c.id);
             if (this.sel.has(c.id)) O.push(`<rect class="comp-sel" x="${bx + ox - 3}" y="${by + oy - 3}" width="${bw + 6}" height="${bh + 6}"/>`);
-            if (this.mode === 'sim' && c.pin === 'in') O.push(`<rect class="comp-hit pokeable" x="${bx}" y="${by}" width="${bw}" height="${bh}"/>`);
+            if (this.mode === 'sim' && (c.pin === 'in' || c.poke)) O.push(`<rect class="comp-hit pokeable" x="${bx}" y="${by}" width="${bw}" height="${bh}"/>`);
         }
         if (this.mode === 'edit') {
             O.push('<g class="ends">');

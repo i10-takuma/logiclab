@@ -336,6 +336,11 @@ public abstract class InstanceFactory extends AbstractComponentFactory {
     }
   }
 
+  /** The poker class given to setInstancePoker, or null when the component takes no pokes. */
+  public Class<? extends InstancePoker> getInstancePokerClass() {
+    return pokerClass;
+  }
+
   public void setInstancePoker(Class<? extends InstancePoker> pokerClass) {
     if (isClassOk(pokerClass, InstancePoker.class)) {
       this.pokerClass = pokerClass;
