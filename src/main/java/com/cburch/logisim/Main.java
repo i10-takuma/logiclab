@@ -13,6 +13,8 @@ import com.cburch.logisim.generated.BuildInfo;
 import com.cburch.logisim.gui.generic.OptionPane;
 import com.cburch.logisim.gui.prefs.SystemThemeWatcher;
 import com.cburch.logisim.gui.start.Startup;
+import com.cburch.logisim.gui.theme.KentouDarkLaf;
+import com.cburch.logisim.gui.theme.KentouLightLaf;
 import com.cburch.logisim.prefs.AppPreferences;
 import com.cburch.logisim.util.SystemTheme;
 import com.formdev.flatlaf.FlatDarculaLaf;
@@ -37,9 +39,14 @@ public class Main {
    *
    * @param args Optional arguments.
    */
-  public static void main(String[] args) {
-    // This must stay the first statement: AppPreferences writes themeColors keys when it first
-    // loads, and after that the node is never empty.
+  public static void main(String[] args) throws Exception {
+    // "--web [--port N] [file.circ]" starts the browser UI (LogicLab) instead of the Swing window.
+    if (args.length > 0 && args[0].equals("--web")) {
+      com.cburch.logisim.web.WebServer.main(java.util.Arrays.copyOfRange(args, 1, args.length));
+      return;
+    }
+    // This must stay the first statement of the Swing start-up: AppPreferences writes themeColors
+    // keys when it first loads, and after that the node is never empty.
     final var node = Preferences.userNodeForPackage(Main.class);
     if (isNewInstall(node)) {
       node.putBoolean(AppPreferences.FOLLOW_SYSTEM_THEME_KEY, true);
@@ -53,6 +60,8 @@ public class Main {
     System.setProperty("apple.awt.application.name", BuildInfo.name);
     try {
       if (!GraphicsEnvironment.isHeadless()) {
+        KentouLightLaf.installLafInfo();
+        KentouDarkLaf.installLafInfo();
         FlatLightLaf.installLafInfo();
         FlatDarkLaf.installLafInfo();
         FlatIntelliJLaf.installLafInfo();

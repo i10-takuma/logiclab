@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LogicLab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<link rel="stylesheet" href="/ui/tokens.css">
+<link rel="stylesheet" href="/ui/kit.css">
+<link rel="stylesheet" href="/ui/motion.css">
+<link rel="stylesheet" href="/ui/materials.css">
+<link rel="stylesheet" href="/ui/float.css">
+<link rel="stylesheet" href="/ui/form.css">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand"><b>LogicLab</b></div>
+    <div class="file"><span id="fileName" class="k-slug">新規</span><span id="dirty" class="k-tag warn" hidden>未保存</span></div>
+    <div class="acts" id="acts"></div>
+  </header>
+  <nav class="tools" id="tools"></nav>
+  <aside class="left" id="left">
+    <div class="ltabs" id="ltabs"></div>
+    <div class="lpane" id="paneParts"><div class="psearch" id="psearch"></div><div class="parts" id="parts"></div></div>
+    <div class="lpane" id="paneCircuits" hidden><div class="circuits" id="circuits"></div></div>
+    <div class="grip grip-r" id="gripLeft" title="ドラッグで幅を変える"></div>
+  </aside>
+  <section class="center">
+    <div class="canvas" id="canvas"></div>
+    <div class="split" id="split" title="境界を動かす"></div>
+    <div class="truth" id="truth"></div>
+  </section>
+  <aside class="side" id="side"><div class="side-body" id="sideBody"></div><div class="grip grip-l" id="gripSide" title="ドラッグで幅を変える"></div></aside>
+  <footer class="status"><span id="stMode"></span><span id="stHint"></span><span id="stPos" class="pos"></span></footer>
+</div>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

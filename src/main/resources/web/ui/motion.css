@@ -1,0 +1,89 @@
+/*
+ * motion.css — 動きの型（見当）。
+ *
+ * どの型も、印の class を付けると 1 回だけ再生する。外して付け直すと、もう一度再生する（motion.js の `play`）。
+ * 長さは tokens.css の `--m-*`、加速は `--e-*`。動きを減らす設定では、長さが 1 ms になる。
+ */
+
+/* ---------- 見当合わせ（出る） ---------- */
+/* シアン・マゼンタ・イエローの版がずれた位置から寄ってきて、1 枚に重なる。四角い面に使う */
+.k-reg-in { animation: k-reg-in var(--m-epic) var(--e-out) both; }
+/* 版は箱の影で描く。最後の段は影を書かないので、要素がもともと持つ影へ戻る */
+@keyframes k-reg-in {
+    0% {
+        opacity: 0; translate: 0 0.4rem;
+        box-shadow: -0.55rem 0 0 0 var(--reg-c), 0.5rem 0.2rem 0 0 var(--reg-m), 0.1rem -0.45rem 0 0 var(--reg-y);
+    }
+    30% { opacity: 1; translate: 0 0; }
+    75% { box-shadow: -1px 0 0 0 var(--reg-c), 1px 0 0 0 var(--reg-m), 0 -1px 0 0 var(--reg-y); }
+}
+/* 文字だけを見当合わせで出す。見出しと大きな数字に使う */
+.k-reg-in-text { animation: k-reg-in-text var(--m-epic) var(--e-out) both; }
+@keyframes k-reg-in-text {
+    0% { opacity: 0; text-shadow: -0.12em 0 0 var(--reg-c), 0.1em 0.04em 0 var(--reg-m), 0 -0.08em 0 var(--reg-y); }
+    30% { opacity: 1; }
+    100% { opacity: 1; text-shadow: 0 0 0 transparent, 0 0 0 transparent, 0 0 0 transparent; }
+}
+
+/* ---------- 断裁（消える） ---------- */
+/* ためてから、上下から刃が閉じて 1 本の線になり、消える */
+.k-cut-out { animation: k-cut-out var(--m-base) var(--e-in) both; pointer-events: none; }
+@keyframes k-cut-out {
+    0% { clip-path: inset(0 0 0 0); opacity: 1; }
+    80% { clip-path: inset(calc(50% - 1px) 0 calc(50% - 1px) 0); opacity: 1; }
+    100% { clip-path: inset(50% 0 50% 0); opacity: 0; }
+}
+/* 横から切る。行を一覧から削除するときに使う */
+.k-cut-x { animation: k-cut-x var(--m-base) var(--e-in) both; pointer-events: none; }
+@keyframes k-cut-x {
+    to { clip-path: inset(0 0 0 100%); opacity: 0.4; }
+}
+
+/* ---------- 給紙（並んで出る） ---------- */
+/* 子が下から 1 枚ずつ送られてくる。子の `--i`（0 から）で順を決める */
+.k-feed > * { animation: k-feed var(--m-slow) var(--e-out) both; animation-delay: calc(var(--i, 0) * var(--k-feed-step, 40ms)); }
+.k-feed-one { animation: k-feed var(--m-slow) var(--e-out) both; }
+@keyframes k-feed { from { opacity: 0; translate: 0 1.2rem; } }
+
+/* ---------- 刷り直し（値が変わった） ---------- */
+/* 特色が一瞬乗って引く。外から値が書き換わったことを知らせる */
+.k-reprint { animation: k-reprint 900ms var(--e-out) both; }
+@keyframes k-reprint {
+    0%, 20% { background-color: color-mix(in srgb, var(--k-spot) 30%, transparent); }
+    100% { background-color: transparent; }
+}
+
+/* ---------- 押印（決まった） ---------- */
+/* 大きめに出て、押し付けたように少し沈んで止まる。結果の数字や確定の印に使う */
+.k-stamp { animation: k-stamp var(--m-slow) var(--e-snap) both; }
+@keyframes k-stamp {
+    0% { opacity: 0; scale: 1.6; }
+    40% { opacity: 1; }
+    100% { opacity: 1; scale: 1; }
+}
+
+/* ---------- 光沢（刷った瞬間） ---------- */
+/* 明るい帯が左から右へ 1 回走る。背景の画像を持たない要素に付ける */
+.k-sheen-run {
+    background-image: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.45) 50%, transparent 70%);
+    background-size: 60% 100%; background-repeat: no-repeat;
+    animation: k-sheen-run 560ms var(--e-out) both;
+}
+@keyframes k-sheen-run { from { background-position: -120% 0; } to { background-position: 220% 0; } }
+
+/* ---------- 刷りの線（下線が走る） ---------- */
+/* 指すかフォーカスすると、下線が左から走る */
+.k-ink-line { background: linear-gradient(var(--k-spot), var(--k-spot)) 0 100% / 0 2px no-repeat; transition: background-size var(--m-base) var(--e-out); }
+.k-ink-line:hover, .k-ink-line:focus-visible, .k-ink-line.on { background-size: 100% 2px; }
+
+/* ---------- 版の待ち（読み込み中） ---------- */
+/* 3 色の小さな版が順に刷られる。読み込み中の印 */
+.k-wait { display: inline-grid; grid-auto-flow: column; gap: 0.25rem; align-items: center; }
+.k-wait i { width: 0.5rem; height: 0.5rem; background: var(--text-3); animation: k-wait 1.2s var(--e-out) infinite; }
+.k-wait i:nth-child(1) { --c: var(--reg-c); }
+.k-wait i:nth-child(2) { --c: var(--reg-m); animation-delay: 0.15s; }
+.k-wait i:nth-child(3) { --c: var(--reg-y); animation-delay: 0.3s; }
+@keyframes k-wait {
+    0%, 60%, 100% { background: var(--text-3); scale: 1; }
+    20% { background: var(--c); scale: 1.35; }
+}

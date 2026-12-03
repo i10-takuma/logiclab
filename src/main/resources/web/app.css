@@ -1,0 +1,206 @@
+/* app.css: LogicLab の画面の骨組み。色は ui/tokens.css の変数だけを使う。 */
+[hidden] { display: none !important; }
+html, body { height: 100%; overflow: hidden; }
+.app {
+    height: 100vh;
+    display: grid;
+    grid-template-columns: 3rem var(--left-w, 14rem) minmax(0, 1fr) var(--side-w, 18rem);
+    grid-template-rows: 3rem minmax(0, 1fr) 1.6rem;
+    grid-template-areas: "top top top top" "tools left center side" "status status status status";
+}
+
+/* ---------- 上の帯 ---------- */
+.top { grid-area: top; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1rem; padding: 0 0.75rem; background: var(--k-paper); border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 0.6rem; font: 900 1rem/1 var(--f-display); letter-spacing: 0.04em; }
+.file { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+.file .k-slug { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acts { display: flex; align-items: center; gap: 0.4rem; }
+.acts .k-seg { width: 11rem; }
+.acts .gap { width: 0.6rem; }
+
+/* ---------- ツールの列 ---------- */
+.tools { grid-area: tools; display: flex; flex-direction: column; align-items: center; gap: 0.2rem; padding: 0.5rem 0; background: var(--k-paper); border-right: 1px solid var(--line); }
+.tools .k-btn { --h: 2.2rem; box-shadow: none; background: transparent; color: var(--text-2); }
+.tools .k-btn:hover { background: var(--k-paper-3); color: var(--text); }
+.tools .k-btn.on { background: var(--k-spot); color: var(--k-spot-ink); }
+.tools hr { width: 1.6rem; border: 0; height: 1px; background: var(--line); margin: 0.3rem 0; }
+
+/* ---------- 左の列 ---------- */
+.left { grid-area: left; position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; min-width: 0; background: var(--k-paper); border-right: 1px solid var(--line); padding: 0.5rem 0.5rem 0.5rem; }
+.ltabs .k-seg { width: 100%; }
+.lpane { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; padding-top: 0.5rem; }
+#paneCircuits { grid-template-rows: minmax(0, 1fr); }
+/* パネルの幅を変える取っ手 */
+.grip { position: absolute; top: 0; bottom: 0; width: 7px; cursor: col-resize; z-index: 5; }
+.grip:hover, .grip.on { background: color-mix(in srgb, var(--k-spot) 45%, transparent); }
+.grip-r { right: -4px; }
+.grip-l { left: -4px; }
+.app.left-off { --left-w: 0px; }
+.app.left-off .left { padding: 0; border: 0; overflow: hidden; }
+.app.side-off { --side-w: 0px; }
+.app.side-off .side { padding: 0; border: 0; overflow: hidden; }
+.center.truth-off { grid-template-rows: minmax(0, 1fr) 0 0; }
+.center.truth-off .truth, .center.truth-off .split { display: none; }
+.tools .spacer { flex: 1; }
+.sec-h { font: 500 0.66rem/1 var(--f-mono); letter-spacing: 0.18em; color: var(--text-3); padding: 0.8rem 0.25rem 0.4rem; text-transform: uppercase; }
+.circuits { overflow-y: auto; display: grid; align-content: start; gap: 1px; }
+.circ { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 0.3rem; height: 2.1rem; padding: 0 0.3rem 0 0.5rem; background: transparent; color: var(--text); font: 500 0.82rem/1 var(--f-mono); cursor: pointer; outline: none; }
+.circ:hover, .circ:focus-visible { background: var(--k-paper-3); }
+.circ.on { box-shadow: inset 3px 0 0 var(--k-spot); background: var(--accent-soft); font-weight: 600; }
+.circ .cname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.circ .k-tag { font-size: 0.6rem; }
+.circ .cacts { display: flex; gap: 0; visibility: hidden; }
+.circ:hover .cacts, .circ.on .cacts, .circ:focus-within .cacts { visibility: visible; }
+.circ .cacts .k-btn { --h: 1.7rem; color: var(--text-3); }
+.circ .cacts .k-btn:hover { color: var(--text); }
+.circ-add { margin-top: 0.3rem; }
+.psearch .k-field { width: 100%; }
+.parts { overflow-y: auto; display: grid; align-content: start; gap: 2px; padding-top: 0.4rem; }
+.plib { font: 500 0.64rem/1 var(--f-mono); letter-spacing: 0.12em; color: var(--text-3); padding: 0.7rem 0.25rem 0.3rem; }
+.part { display: grid; grid-template-columns: 1.8rem minmax(0, 1fr); align-items: center; gap: 0.45rem; height: 2.2rem; padding: 0 0.4rem; background: var(--k-paper-3); color: var(--text); text-align: left; font: 700 0.78rem/1.2 var(--f-body); cursor: grab; }
+.part:hover { background: color-mix(in srgb, var(--k-spot) 18%, var(--k-paper-3)); }
+.part.on { background: var(--k-spot); color: var(--k-spot-ink); }
+.part img { width: 1.6rem; height: 1.6rem; image-rendering: auto; }
+.part.on img { filter: invert(1); }
+.part span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- 中央 ---------- */
+.center { grid-area: center; display: grid; grid-template-rows: minmax(0, var(--top, 58%)) 6px minmax(0, 1fr); min-width: 0; min-height: 0; background: var(--bg); }
+.canvas { position: relative; min-height: 0; overflow: hidden; background: var(--k-paper-2); touch-action: none; }
+.split { cursor: row-resize; background: var(--line); }
+.split:hover { background: var(--k-spot); }
+.empty { position: absolute; inset: 0; display: grid; place-items: center; padding: 2rem; text-align: center; color: var(--text-3); font-size: 0.9rem; line-height: 1.8; pointer-events: none; }
+
+/* 回路図 */
+svg.sch { width: 100%; height: 100%; display: block; outline: none; user-select: none; cursor: default; }
+svg.sch[data-tool="wire"], svg.sch[data-tool="place"] { cursor: crosshair; }
+svg.sch[data-mode="sim"] { cursor: pointer; }
+svg.sch.panning { cursor: grabbing; }
+svg.sch .gd { fill: var(--text-3); opacity: 0.55; }
+svg.sch .wires line { stroke-linecap: round; stroke-width: 3; }
+/* 信号の色。Okabe-Ito の配色で、色覚の型によらず区別できる。線の太さでも区別する。
+   破線は配線中の線と紛らわしいため使わない。WebServer が部品の絵に同じ色を設定している */
+svg.sch .wires .v1 { stroke: #009e73; stroke-width: 4.5; }
+svg.sch .wires .v0 { stroke: #e69f00; stroke-width: 2.5; }
+svg.sch .wires .vx { stroke: #9aa1ad; stroke-width: 2.5; }
+svg.sch .wires .ve { stroke: #cc79a7; stroke-width: 5; }
+svg.sch .wires .dot { fill: var(--text); stroke: none; }
+svg.sch .wires .vbus { stroke: var(--text); stroke-width: 4; }
+svg.sch .wires .sel { stroke: var(--k-spot); stroke-width: 5; opacity: 0.9; }
+svg.sch .comp-sel { fill: var(--accent-soft); stroke: var(--k-spot); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+svg.sch .comp-hit { fill: transparent; }
+svg.sch[data-mode="sim"] .comp-hit.pokeable:hover { fill: var(--accent-soft); }
+svg.sch .ends circle { fill: var(--k-paper-2); stroke: var(--text-3); stroke-width: 1; vector-effect: non-scaling-stroke; }
+svg.sch .ends circle.hot { fill: var(--k-spot); stroke: var(--k-spot); }
+svg.sch .ghost * { stroke: var(--k-spot); fill: none; stroke-width: 2; vector-effect: non-scaling-stroke; }
+svg.sch .ghost .box { fill: var(--accent-soft); stroke-dasharray: 4 3; }
+svg.sch .ghost image { opacity: 0.6; }
+svg.sch .ghost image.pv { opacity: 0.5; }
+:root:not([data-theme="light"]) svg.sch .ghost image.pv { filter: invert(1) hue-rotate(180deg); }
+svg.sch .ghost .cur { fill: var(--k-spot); }
+
+/* ---------- 真理値表 ---------- */
+.truth { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; background: var(--k-paper); }
+.tbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 0.4rem 0.6rem; border-bottom: 1px solid var(--line); }
+.tbar .k-seg { width: 22rem; }
+.tbar .k-field { width: 14rem; }
+.tbar .grow { flex: 1; }
+.tbody { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1rem; min-height: 0; overflow: auto; padding: 0 0.8rem 0.6rem; }
+/* 見出しを上端に貼り付けるため、上の余白は中身の側に付ける */
+.tbody > * { margin-top: 0.6rem; }
+.tbody .msg { grid-column: 1 / -1; color: var(--text-3); font-size: 0.85rem; padding: 1rem 0; }
+table.tt { border-collapse: collapse; font: 500 0.85rem/1 var(--f-mono); font-variant-numeric: tabular-nums; align-self: start; }
+table.tt th, table.tt td { padding: 0.3rem 0.65rem; text-align: center; border-bottom: 1px solid var(--line); }
+table.tt th { color: var(--text); font: italic 600 0.95rem/1 'Cambria Math', 'STIX Two Math', 'Latin Modern Math', serif; position: sticky; top: 0; background: var(--k-paper); }
+table.tt th.out, table.tt td.out { background: color-mix(in srgb, var(--k-paper-3) 70%, transparent); }
+table.tt th.sep, table.tt td.sep { border-left: 2px solid var(--line-2); }
+table.tt td.idx { color: var(--text-3); font-size: 0.7rem; }
+table.tt tbody tr { cursor: pointer; }
+table.tt tbody tr:hover td { background: var(--accent-soft); }
+table.tt tbody tr.cur td { box-shadow: inset 0 -2px 0 var(--k-spot); background: var(--accent-soft); }
+table.tt td.v1 { color: var(--text); font-weight: 700; }
+table.tt td.v0 { color: var(--text-3); }
+table.tt td.vx { color: var(--warn); }
+table.tt td.edit { cursor: pointer; }
+table.tt td.edit:hover { outline: 2px solid var(--k-spot); outline-offset: -2px; }
+.tside { display: grid; align-content: start; gap: 0.9rem; min-width: 0; }
+.exprs { display: grid; grid-template-columns: max-content minmax(0, max-content) max-content; justify-content: start; gap: 0.35rem 0.8rem; align-items: center; font-size: 0.82rem; }
+.exprs .lab { color: var(--text-3); font: 500 0.68rem/1.2 var(--f-mono); letter-spacing: 0.08em; }
+.exprs .ex { color: var(--text); word-break: break-word; }
+.exprs .k-btn { --h: 1.7rem; }
+.diagrams { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-start; }
+.dia { display: grid; gap: 0.3rem; }
+.dia .cap { font: 500 0.68rem/1 var(--f-mono); letter-spacing: 0.12em; color: var(--text-3); }
+table.kmap { border-collapse: collapse; font: 600 1rem/1 var(--f-mono); }
+table.kmap th.gh { color: var(--text-2); font-weight: 600; font-size: 0.8rem; padding: 0.35rem 0.5rem; letter-spacing: 0.06em; }
+table.kmap td { width: 2.8rem; height: 2.8rem; text-align: center; background: var(--k-paper-2); border: 1px solid var(--line-2); color: var(--text-3); }
+table.kmap td.v1 { background: color-mix(in srgb, var(--k-spot) 22%, var(--k-paper-2)); color: var(--text); font-weight: 800; box-shadow: inset 0 0 0 2px var(--k-spot); }
+table.kmap td.vx { color: var(--warn); }
+/* 角のセル: 斜線の右上に列の変数、左下に行の変数 */
+table.kmap th.corner { position: relative; width: 4.4rem; height: 3rem; padding: 0; border: 1px solid var(--line-2);
+    background: linear-gradient(to top right, transparent calc(50% - 0.6px), var(--line-2) 50%, transparent calc(50% + 0.6px)); }
+table.kmap th.corner > span { position: absolute; font: 500 0.85rem/1 var(--f-body); color: var(--text); }
+table.kmap th.corner > .cv { top: 0.3rem; right: 0.35rem; }
+table.kmap th.corner > .rv { bottom: 0.3rem; left: 0.35rem; }
+.dia { margin: 0; display: grid; gap: 0.45rem; align-content: start; }
+.dia .cap { font: 500 0.78rem/1.3 var(--f-body); color: var(--text-2); letter-spacing: 0; }
+svg.venn { width: 15rem; height: auto; }
+svg.venn .rg { fill: var(--k-paper-2); stroke: none; }
+svg.venn .rg.on { fill: color-mix(in srgb, var(--k-spot) 55%, var(--k-paper-2)); }
+svg.venn .ring { fill: none; stroke: var(--text); stroke-width: 2; }
+svg.venn .frame { fill: none; stroke: var(--line-2); stroke-width: 1.5; }
+svg.venn text { font: italic 600 15px 'Cambria Math', 'STIX Two Math', 'Latin Modern Math', serif; fill: var(--text); }
+svg.venn text .sub { font-size: 11px; font-style: normal; }
+/* 論理式。変数は斜体と下付き、否定は上線。上線は入れ子にすると重なる */
+.mx { font: 400 1.05rem/1.6 'Cambria Math', 'STIX Two Math', 'Latin Modern Math', 'Noto Serif CJK JP', serif; }
+.mx i, table.tt th i, table.kmap i { font-style: italic; }
+.mx sub, table.tt th sub, table.kmap sub { font-size: 0.7em; font-style: normal; vertical-align: -0.25em; line-height: 0; }
+.ov { display: inline-block; border-top: 0.08em solid currentColor; padding-top: 0.06em; line-height: 1.15; margin: 0 0.02em; }
+.ttools { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+
+/* ---------- 右の列 ---------- */
+.side { grid-area: side; position: relative; min-width: 0; background: var(--k-paper); border-left: 1px solid var(--line); }
+.side-body { height: 100%; overflow-y: auto; overflow-x: hidden; padding: 0 0.75rem 1rem; }
+.side .k-set { margin-bottom: 0.55rem; }
+.side .k-field, .side .k-pick, .side .k-seg { width: 100%; }
+.side .note { font-size: 0.8rem; color: var(--text-2); margin: 0.4rem 0 0.8rem; }
+.side .row { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.6rem; }
+.side .row .k-btn { flex: 1; }
+.keys { display: grid; grid-template-columns: auto 1fr; gap: 0.25rem 0.6rem; font-size: 0.78rem; color: var(--text-2); }
+.keys kbd { font: 600 0.72rem/1.5 var(--f-mono); color: var(--text); background: var(--k-paper-3); padding: 0 0.35rem; text-align: center; white-space: nowrap; }
+
+/* ---------- 下の帯 ---------- */
+.status { grid-area: status; display: flex; align-items: center; gap: 1rem; padding: 0 0.75rem; background: var(--k-paper); border-top: 1px solid var(--line); font: 500 0.72rem/1 var(--f-mono); color: var(--text-3); }
+.status #stMode { color: var(--k-spot); }
+.status .pos { margin-left: auto; }
+
+/* ---------- 窓 ---------- */
+.dlg { display: grid; gap: 0.6rem; }
+.dlg .k-field { width: 100%; }
+.dlg p { font-size: 0.85rem; color: var(--text-2); }
+.flist { display: grid; gap: 1px; max-height: 50vh; overflow-y: auto; background: var(--k-paper); }
+.flist button { display: grid; grid-template-columns: 1.4rem minmax(0, 1fr); align-items: center; gap: 0.4rem; height: 1.9rem; padding: 0 0.5rem; text-align: left; background: var(--k-paper-2); color: var(--text); font: 500 0.82rem/1 var(--f-body); }
+.flist button:hover { background: var(--accent-soft); }
+.flist .material-symbols-outlined { font-size: 1.1rem; color: var(--text-3); }
+.fpath { font: 500 0.75rem/1.3 var(--f-mono); color: var(--text-2); word-break: break-all; }
+
+
+/* 刷版の選択の文字を 1 行に収める */
+.acts .k-seg button span, .tbar .k-seg button span { white-space: nowrap; }
+
+/* ---------- 暗い表示 ---------- */
+/* 部品の絵はサーバが黒い線で描く。暗い地では明度を反転し、色相は戻して信号の色を保つ */
+:root:not([data-theme="light"]) svg.sch image,
+:root:not([data-theme="light"]) .part img { filter: invert(1) hue-rotate(180deg); }
+:root:not([data-theme="light"]) .part.on img { filter: none; }
+:root:not([data-theme="light"]) svg.sch .wires .v1 { stroke: #2ec4a0; }
+:root:not([data-theme="light"]) svg.sch .wires .v0 { stroke: #f0b429; }
+:root:not([data-theme="light"]) svg.sch .wires .vx { stroke: #6b7280; }
+:root:not([data-theme="light"]) svg.sch .wires .ve { stroke: #e09bc4; }
+.texprev { min-width: 12rem; padding: 0.2rem 0.6rem; color: var(--text); }
+.mx .katex { font-size: 1.1em; }
+table.tt th .katex, table.kmap .katex { font-size: 1.05em; }
+.ltabs { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.3rem; align-items: center; }
+.side-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.pclose { --h: 1.9rem; color: var(--text-3); }
+.pclose:hover { color: var(--text); }

@@ -1,0 +1,115 @@
+/*
+ * color-pop.css — 色の盤（color-pop.js）の見た目
+ *
+ * 全ての行を同じ幅と同じ高さ（--cpop-h）で揃える。角は丸めない。
+ * 色はサイトの変数（common.css）を使い、無いページでは既定の暗色で出す。
+ */
+.cpop {
+    --cpop-w: 16.5rem; --cpop-h: 2.2rem; --cpop-gap: 0.5rem;
+    --cpop-bg: #13161c; --cpop-line: rgba(255, 255, 255, 0.1); --cpop-field: #1d2128; --cpop-text: #eef1f6; --cpop-sub: #8a93a3;
+    --cpop-spot: var(--theme, var(--accent, #3d8bff));
+    position: fixed; z-index: 1000; box-sizing: border-box; width: calc(var(--cpop-w) + 1.4rem); padding: 0.7rem;
+    display: grid; gap: var(--cpop-gap);
+    background: var(--cpop-bg); color: var(--cpop-text); border: 1px solid var(--cpop-line);
+    box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.75);
+    font: 500 0.85rem/1.2 system-ui, sans-serif;
+    animation: cpop-in 160ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+/* 四隅のトンボ。盤の外側に特色で打つ */
+.cpop::before {
+    content: ''; position: absolute; inset: -5px; pointer-events: none; --t: var(--cpop-spot);
+    background:
+        linear-gradient(var(--t), var(--t)) left top / 9px 1.5px, linear-gradient(var(--t), var(--t)) left top / 1.5px 9px,
+        linear-gradient(var(--t), var(--t)) right top / 9px 1.5px, linear-gradient(var(--t), var(--t)) right top / 1.5px 9px,
+        linear-gradient(var(--t), var(--t)) left bottom / 9px 1.5px, linear-gradient(var(--t), var(--t)) left bottom / 1.5px 9px,
+        linear-gradient(var(--t), var(--t)) right bottom / 9px 1.5px, linear-gradient(var(--t), var(--t)) right bottom / 1.5px 9px;
+    background-repeat: no-repeat;
+}
+.cpop.leaving { animation: cpop-out 140ms ease-in forwards; }
+@keyframes cpop-out { to { opacity: 0; translate: 0 -4px; } }
+.cpop *, .cpop *::before, .cpop *::after { box-sizing: border-box; }
+/* 明るい配色のページ */
+[data-theme='light'] .cpop { --cpop-bg: #ffffff; --cpop-line: rgba(18, 32, 58, 0.14); --cpop-field: #eef1f6; --cpop-text: #14171d; --cpop-sub: #5b6474;
+    box-shadow: 0 18px 40px -14px rgba(20, 30, 50, 0.35); }
+@keyframes cpop-in { from { opacity: 0; clip-path: inset(0 0 100% 0); } to { opacity: 1; clip-path: inset(0 0 0 0); } }
+@media (prefers-reduced-motion: reduce) { .cpop, .cpop.leaving { animation: none; } }
+
+/* 盤。色相と透明度の帯は、盤と同じ幅で下に並ぶ */
+.cpop-board { display: flex; width: 100%; height: 11rem; gap: 0.5rem; }
+.cpop.hexa .cpop-board { height: 12.4rem; }
+.cpop-board::part(saturation) { border-radius: 0; border-bottom: 0; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35); }
+.cpop-board::part(hue), .cpop-board::part(alpha) { flex: 0 0 0.85rem; height: 0.85rem; border-radius: 0; }
+.cpop-board::part(saturation-pointer), .cpop-board::part(hue-pointer), .cpop-board::part(alpha-pointer) {
+    width: 1rem; height: 1rem; border-radius: 0; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6);
+}
+.cpop-native { width: 100%; height: 8rem; border: 0; padding: 0; background: none; }
+
+/* 比較の帯。左が元の色、右がいまの色。透明な色は市松模様の上に出す */
+.cpop-cmp { display: grid; grid-template-columns: 1fr 1fr; height: 1.5rem;
+    background: repeating-conic-gradient(#8a8a8a 0 25%, #cfcfcf 0 50%) 0 0 / 0.55rem 0.55rem; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14); }
+.cpop-was, .cpop-now { display: block; background: var(--c); }
+.cpop-was { border: 0; padding: 0; cursor: pointer; position: relative; }
+.cpop-was::after { content: '元の色'; position: absolute; left: 0.4rem; top: 50%; translate: 0 -50%; font-size: 0.62rem; color: #fff;
+    text-shadow: 0 0 3px rgba(0, 0, 0, 0.9); opacity: 0; transition: opacity 120ms; }
+.cpop-was:hover::after { opacity: 1; }
+
+/* HEX の欄・スポイト・決定 */
+.cpop-row { display: grid; grid-template-columns: minmax(0, 1fr) var(--cpop-h) auto; gap: 2px; height: var(--cpop-h); }
+.cpop-hex { width: 100%; min-width: 0; height: 100%; padding: 0 0.6rem; border: 0; outline: none; border-radius: 0;
+    background: var(--cpop-field); color: var(--cpop-text); font: 600 0.9rem/1 ui-monospace, 'JetBrains Mono', monospace; letter-spacing: 0.06em;
+    box-shadow: inset 0 -2px 0 transparent; transition: box-shadow 120ms; }
+.cpop-hex:focus { box-shadow: inset 0 -2px 0 var(--cpop-spot); }
+.cpop-tool { display: grid; place-items: center; border: 0; padding: 0; cursor: pointer; background: var(--cpop-field); color: var(--cpop-sub);
+    transition: background 120ms, color 120ms; }
+.cpop-tool:hover { background: var(--cpop-spot); color: #fff; }
+.cpop-tool svg { width: 1.05rem; height: 1.05rem; fill: currentColor; }
+.cpop-tool.off { color: rgba(138, 147, 163, 0.45); }
+.cpop-tool.off:hover { background: var(--cpop-field); color: var(--cpop-sub); }
+.cpop-ok { border: 0; padding: 0 1.1rem; cursor: pointer; background: var(--cpop-spot); color: #fff; font: 700 0.84rem system-ui, sans-serif; letter-spacing: 0.08em; }
+.cpop-ok:hover { filter: brightness(1.12); }
+.cpop-ok:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+.cpop-note { font-size: 0.75rem; line-height: 1.5; color: var(--cpop-sub); }
+
+/* 最近使った色。1 段 10 色で、盤と同じ幅に割る */
+.cpop-recent { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 2px; }
+.cpop-chip { aspect-ratio: 1; border: 0; padding: 0; cursor: pointer; background: var(--c); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+    transition: scale 120ms; }
+.cpop-chip:hover { scale: 1.12; }
+.cpop-chip:focus-visible, .cpop-tool:focus-visible, .cpop-was:focus-visible { outline: 2px solid var(--cpop-spot); outline-offset: 1px; }
+
+/* attachColorInput が置くボタン */
+.cpop-swatch { display: inline-block; width: 2rem; height: 2rem; padding: 0; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 0; cursor: pointer;
+    background: var(--c, #000); }
+.cpop-swatch:hover { border-color: var(--cpop-spot, var(--theme, #3d8bff)); }
+/* HEXA 仕様のボタンは、透明な色を市松模様の上に出す */
+.cpop-swatch.hexa { background: linear-gradient(var(--c, #000), var(--c, #000)), repeating-conic-gradient(#8a8a8a 0 25%, #cfcfcf 0 50%) 0 0 / 0.5rem 0.5rem; }
+.cpop-swatch:disabled { opacity: 0.4; cursor: default; }
+
+/* 候補の色の盤（openColorPalette）。12 列 × 3 段の格子 */
+.cpal { --cpop-w: 17rem; }
+.cpal-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 3px; }
+.cpal-grid .cpop-chip:hover { scale: 1; translate: 0 -2px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 3px 0 rgba(0, 0, 0, 0.45); }
+/* 選んでいる色。チップの四隅にトンボを打つ */
+.cpop-chip.on { position: relative; z-index: 2; box-shadow: none; }
+.cpop-chip.on::after {
+    content: ''; position: absolute; inset: -4px; pointer-events: none; --t: var(--cpop-text);
+    background:
+        linear-gradient(var(--t), var(--t)) left top / 6px 2px, linear-gradient(var(--t), var(--t)) left top / 2px 6px,
+        linear-gradient(var(--t), var(--t)) right top / 6px 2px, linear-gradient(var(--t), var(--t)) right top / 2px 6px,
+        linear-gradient(var(--t), var(--t)) left bottom / 6px 2px, linear-gradient(var(--t), var(--t)) left bottom / 2px 6px,
+        linear-gradient(var(--t), var(--t)) right bottom / 6px 2px, linear-gradient(var(--t), var(--t)) right bottom / 2px 6px;
+    background-repeat: no-repeat;
+}
+/* 下の段。最近の色・色なし・自由な色 */
+.cpal-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px; align-items: center; height: var(--cpop-h);
+    padding-top: 0.5rem; border-top: 1px solid var(--cpop-line); box-sizing: content-box; }
+.cpal-recent { display: flex; gap: 3px; min-width: 0; }
+.cpal-recent .cpop-chip { width: 1.5rem; height: 1.5rem; aspect-ratio: auto; }
+.cpal-none, .cpal-free { width: var(--cpop-h); height: var(--cpop-h); border: 0; padding: 0; cursor: pointer; position: relative; }
+.cpal-none { background: #fff linear-gradient(to top right, transparent calc(50% - 1.5px), #e5484d calc(50% - 1.5px) calc(50% + 1.5px), transparent calc(50% + 1.5px));
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.3); }
+/* 自由な色。kit.css の色の候補（.k-swatch.free）と同じ虹色 */
+.cpal-free { background: conic-gradient(from 0deg, #f44, #fd4, #4f7, #4ef, #45f, #f4d, #f44); }
+.cpal-none:hover, .cpal-free:hover { translate: 0 -2px; }
+.cpal-none:focus-visible, .cpal-free:focus-visible { outline: 2px solid var(--cpop-spot); outline-offset: 2px; }
+.cpal-none.on::after { content: ''; position: absolute; inset: -4px; border: 2px solid var(--cpop-text); }

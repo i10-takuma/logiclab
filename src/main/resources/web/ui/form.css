@@ -1,0 +1,104 @@
+/*
+ * form.css — 欄の表（controls.js の renderFields）で組んだ欄の見た目と、詰めた密度
+ *
+ * 欄はふつう、ラベルを上・部品を下に置き、1 項目ずつ大きく取る。
+ * 項目が多い所は `.k-dense` の中に入れると、1 項目 1 行（ラベルを左・部品を右、1 行 1.8rem）に詰まる。
+ */
+
+.k-dense {
+    --kd-row-h: 1.8rem;
+    --kd-label-w: 5.5rem;
+    --kd-gap: 0.3rem;
+    --kd-col-gap: 0.5rem;
+    --kd-pad: 0.75rem;
+    --kd-fs: 0.78rem;
+    --kd-fs-s: 0.68rem;
+    --kd-fs-h: 0.66rem;
+}
+
+/* ---------- 1 項目 ---------- */
+.k-dense .k-set {
+    grid-template-columns: var(--kd-label-w) minmax(0, 1fr); align-items: center;
+    column-gap: var(--kd-col-gap); row-gap: 0; min-height: var(--kd-row-h);
+}
+.k-dense .k-set.wide { grid-template-columns: minmax(0, 1fr); row-gap: 0.25rem; }
+.k-dense .k-set-label {
+    display: block; min-height: 0; font: 600 var(--kd-fs)/1.2 var(--f-body); color: var(--text-2);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.k-dense .k-set-mark, .k-dense .k-set-reset, .k-dense .k-set-note { display: none; }
+
+/* ---------- 部品 ---------- */
+.k-dense .k-seg { padding: 0.12rem; gap: 0.12rem; }
+.k-dense .k-seg .k-plate { top: 0.12rem; bottom: 0.12rem; }
+.k-dense .k-seg button { min-height: 1.56rem; padding: 0 0.35rem; font: 700 0.72rem/1 var(--f-body); }
+.k-dense .k-seg button .material-symbols-outlined { font-size: 1rem; }
+.k-dense .k-flags { padding: 0.12rem; gap: 0.12rem; }
+.k-dense .k-flags button { min-height: 1.56rem; padding: 0 0.35rem; font: 700 0.72rem/1 var(--f-body); }
+.k-dense .k-flags button .material-symbols-outlined { font-size: 1.05rem; }
+.k-dense .k-pick { min-height: var(--kd-row-h); padding: 0 0.35rem 0 0.55rem; font: 600 var(--kd-fs) var(--f-body); }
+.k-dense .k-pick .material-symbols-outlined { font-size: 1.1rem; }
+.k-dense .k-toggle .k-track { width: 2.2rem; height: 1.15rem; }
+.k-dense .k-toggle .k-thumb { width: 0.85rem; height: 0.85rem; top: 0.15rem; left: 0.15rem; }
+.k-dense .k-toggle[aria-checked='true'] .k-thumb { translate: 1.05rem 0; }
+.k-dense .k-toggle .k-state { display: none; }
+.k-dense .k-field input { min-height: var(--kd-row-h); padding: 0.2rem 0.55rem; font: 500 var(--kd-fs) var(--f-body); }
+.k-dense .k-field textarea { min-height: 4rem; padding: 0.4rem 0.55rem; font: 500 var(--kd-fs)/1.5 var(--f-body); }
+.k-dense .k-num { height: var(--kd-row-h); }
+.k-dense .k-num input { padding: 0 0.4rem; font-size: var(--kd-fs); }
+.k-dense .k-num-pre { padding-left: 0.45rem; font-size: var(--kd-fs-s); }
+.k-dense .k-num-unit { padding-right: 0.45rem; font-size: var(--kd-fs-s); }
+.k-dense .k-more > summary { padding: 0.2rem 0.3rem; font: 700 var(--kd-fs-h) var(--f-mono); letter-spacing: 0.14em; }
+.k-dense .k-more-body { padding: 0.3rem 0 0; display: grid; gap: var(--kd-gap); }
+.k-dense .k-proofs.list { grid-template-columns: 1fr; gap: 0.2rem; }
+.k-dense .k-proofs.list .k-proof { grid-template-rows: none; grid-template-columns: 6.5rem 1fr; height: 1.9rem; --t-gap: 0.2rem; }
+.k-dense .k-proofs.list .k-proof:hover { translate: none; }
+.k-dense .k-proofs.list .k-proof-cap { padding: 0 0.55rem; align-content: center; font: 600 var(--kd-fs) var(--f-body); }
+.k-dense .k-proofs.list .k-proof-stage { display: grid; place-items: center; }
+.k-dense .k-proofs.list .k-proof-stage svg { width: 100%; height: 100%; }
+.k-dense .k-btn { --h: var(--kd-row-h); font-size: var(--kd-fs); padding: 0 0.6rem; }
+
+/* ---------- 欄の表の節 ---------- */
+/* `.k-dense` の外では、1 項目ずつ大きく間を取る */
+.k-form-sec { display: grid; gap: var(--kd-gap, 1.6rem); padding: var(--kd-pad-y, 1.2rem) var(--kd-pad, 0) var(--kd-pad-y, 1.4rem); border-top: 1px solid var(--k-hair); }
+.k-dense .k-form-sec { --kd-pad-y: 0.55rem; }
+.k-form-sec:first-child { border-top: 0; }
+.k-form-sec[hidden], .k-dense .k-set[hidden] { display: none; }
+.k-form-h { font: 700 var(--kd-fs-h, 0.72rem) var(--f-mono); letter-spacing: 0.18em; color: var(--text-3); }
+.k-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.5rem; }
+.k-dense .k-pair { gap: 0.3rem; }
+
+/* ---------- 色の札 ---------- */
+.k-color { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.45rem; min-height: var(--kd-row-h, 1.8rem); }
+.k-color .cpop-swatch { width: 1.5rem; height: 1.3rem; }
+.k-color-hex { font: 500 0.7rem var(--f-mono); color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.k-color-none {
+    border: 0; background: transparent; color: var(--text-3); cursor: pointer; padding: 0.15rem 0.4rem;
+    font: 600 var(--kd-fs-s, 0.68rem) var(--f-body);
+}
+.k-color-none:hover { color: var(--text); background: var(--k-hair); }
+.k-color-none[aria-pressed='true'] { background: var(--k-spot); color: var(--k-spot-ink); }
+.k-color.none .cpop-swatch { background: repeating-linear-gradient(135deg, transparent 0 3px, var(--k-hair) 3px 4px), var(--k-paper-3); }
+
+/* ---------- 部品を浮かせる小窓 ---------- */
+.k-pop-panel { width: 18rem; max-height: min(34rem, 80vh); grid-template-rows: minmax(0, 1fr) auto; }
+.k-pop-panel.wide { width: 22rem; }
+.k-pop-body { overflow: auto; padding: 0.5rem; scrollbar-width: thin; }
+.k-pop-foot { padding: 0.3rem 0.5rem 0.5rem; border-top: 1px solid var(--k-hair); }
+
+/* ---------- アイコンの並び ---------- */
+.k-icons { display: grid; grid-auto-flow: column; justify-content: start; gap: 0.15rem; }
+.k-icons button {
+    width: 1.8rem; height: 1.8rem; display: grid; place-items: center; border: 0; cursor: pointer;
+    background: var(--k-paper-3); color: var(--text-2);
+}
+.k-icons button .material-symbols-outlined { font-size: 1.1rem; }
+.k-icons button:hover { background: var(--k-spot); color: var(--k-spot-ink); }
+.k-icons button:disabled { opacity: 0.35; cursor: default; background: var(--k-paper-3); color: var(--text-2); }
+.k-icons button:focus-visible { outline: 2px solid var(--k-spot); outline-offset: 1px; }
+
+/* ---------- 読むだけの値・畳む節 ---------- */
+.k-readout { font: 500 var(--kd-fs, 0.78rem) var(--f-mono); color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.k-fold > summary { list-style: none; cursor: pointer; display: grid; grid-auto-flow: column; justify-content: start; align-items: center; gap: 0.2rem; color: var(--text-3); }
+.k-fold > summary::-webkit-details-marker { display: none; }
+.k-fold[open] > summary .material-symbols-outlined { rotate: 90deg; }

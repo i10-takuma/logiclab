@@ -1,0 +1,55 @@
+/*
+ * float.css — 浮く窓と知らせの帯（見当）。float.js が組む。
+ */
+
+/* ---------- 浮く窓 ---------- */
+/* すりガラスの窓。2 px の枠と落ち影。float.js の `win` が組む */
+.k-win {
+    position: fixed; z-index: 900; box-sizing: border-box;
+    display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
+    min-width: 14rem; min-height: 9rem;
+    background: color-mix(in srgb, var(--bg-2) 88%, transparent);
+    -webkit-backdrop-filter: blur(28px) saturate(1.35); backdrop-filter: blur(28px) saturate(1.35);
+    border: 2px solid var(--line-2);
+    box-shadow: var(--k-drop);
+    overflow: hidden;
+}
+.k-win-bar {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.4rem;
+    padding: 0.3rem 0.35rem 0.3rem 0.6rem;
+    background: color-mix(in srgb, var(--text) 6%, transparent); border-bottom: 1px solid var(--line);
+    user-select: none; touch-action: none; cursor: grab;
+}
+.k-win-bar:active { cursor: grabbing; }
+.k-win-bar > .material-symbols-outlined { font-size: 0.95rem; color: var(--text-3); }
+.k-win-title { font: 700 0.86rem/1.3 var(--f-body); color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.k-win-close {
+    display: grid; place-items: center; width: 1.4rem; height: 1.4rem; border: 0; background: transparent; color: var(--text-3); cursor: pointer;
+}
+.k-win-close:hover { background: var(--danger); color: #fff; }
+.k-win-close .material-symbols-outlined { font-size: 0.95rem; }
+.k-win-body { overflow: auto; padding: 1rem 1.1rem; min-height: 0; }
+/* 足元。その物への操作は左、確定は右 */
+.k-win-foot { display: flex; justify-content: flex-end; gap: 0.5rem; padding: 0.5rem; border-top: 1px solid var(--line-2); }
+.k-win-foot:empty { display: none; }
+.k-win-foot > .left { margin-right: auto; }
+/* 右下の掴み。引くと大きさが変わる */
+.k-win-grip {
+    position: absolute; right: 0; bottom: 0; width: 1rem; height: 1rem; z-index: 3; cursor: nwse-resize; touch-action: none;
+    background: linear-gradient(135deg, transparent 50%, var(--line-2) 50%, var(--line-2) 62%, transparent 62%, transparent 74%, var(--line-2) 74%, var(--line-2) 86%, transparent 86%);
+}
+
+/* ---------- 知らせの帯 ---------- */
+/* 画面の下に積む短い知らせ。float.js の `notice` が組む */
+.k-notices { position: fixed; z-index: 950; left: 50%; bottom: 1.2rem; translate: -50% 0; display: grid; gap: 0.4rem; justify-items: center; pointer-events: none; }
+.k-notice {
+    display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.6rem;
+    max-width: min(32rem, calc(100vw - 2rem)); padding: 0.6rem 1rem 0.6rem 0.8rem;
+    background: var(--k-paper-2); color: var(--text); box-shadow: var(--k-drop), inset 3px 0 0 var(--k-spot);
+    font: 500 0.88rem/1.5 var(--f-body); pointer-events: auto;
+}
+.k-notice > .material-symbols-outlined { font-size: 1.15rem; color: var(--k-spot); }
+.k-notice.ok { box-shadow: var(--k-drop), inset 3px 0 0 var(--ok); }
+.k-notice.ok > .material-symbols-outlined { color: var(--ok); }
+.k-notice.danger { box-shadow: var(--k-drop), inset 3px 0 0 var(--danger); }
+.k-notice.danger > .material-symbols-outlined { color: var(--danger); }

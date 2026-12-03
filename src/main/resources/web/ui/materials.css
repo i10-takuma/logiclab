@@ -1,0 +1,115 @@
+/*
+ * materials.css — 面と線の素材（見当）。
+ *
+ * 紙・網点・方眼・罫・トンボ・見当の印・カラーバー・刷り位置の注記（スラッグ）・版ずれの文字・札。
+ * 部品ではなく、要素に class を足して質感を付ける。
+ */
+
+/* ---------- 紙 ---------- */
+/* 1 枚の紙。`.l2`・`.l3` の順に手前の紙になる。境目は枠線でなく明度の差と落ち影で出す */
+.k-sheet { background: var(--k-paper); color: var(--text); }
+.k-sheet.l2 { background: var(--k-paper-2); }
+.k-sheet.l3 { background: var(--k-paper-3); }
+.k-sheet.lift { box-shadow: var(--k-drop); }
+/* 刷り版で押した紙。押すと沈み、影が消える */
+.k-sheet.press { box-shadow: var(--k-press); transition: translate var(--m-fast) var(--e-out), box-shadow var(--m-fast); }
+.k-sheet.press:active { translate: 0 2px; box-shadow: 0 0 0 transparent; }
+
+/* ---------- 網点 ---------- */
+/* 網点の地。`--dot` で網の目の間隔、`--dot-c` で点の色 */
+.k-halftone {
+    --dot: 5px; --dot-c: color-mix(in srgb, var(--text) 7%, transparent);
+    background-image: radial-gradient(var(--dot-c) 1px, transparent 1.2px);
+    background-size: var(--dot) var(--dot);
+}
+/* 網点が片側から濃くなる。見出しの帯や空の場所の地に使う */
+.k-halftone.fade {
+    -webkit-mask-image: linear-gradient(90deg, #000, transparent);
+    mask-image: linear-gradient(90deg, #000, transparent);
+}
+
+/* ---------- 方眼 ---------- */
+/* 方眼紙の地。`--grid` で 1 目の大きさ。5 目ごとに太い線 */
+.k-grid-paper {
+    --grid: 1rem; --g1: var(--k-hair); --g5: var(--line-2);
+    background-image:
+        linear-gradient(var(--g5) 1px, transparent 1px), linear-gradient(90deg, var(--g5) 1px, transparent 1px),
+        linear-gradient(var(--g1) 1px, transparent 1px), linear-gradient(90deg, var(--g1) 1px, transparent 1px);
+    background-size: calc(var(--grid) * 5) calc(var(--grid) * 5), calc(var(--grid) * 5) calc(var(--grid) * 5), var(--grid) var(--grid), var(--grid) var(--grid);
+}
+
+/* ---------- 罫 ---------- */
+/* 目盛りの罫。区切りの線に 10 刻みと 2 刻みの目盛りを刻む */
+.k-tick-rule {
+    height: 0.5rem; border: 0;
+    background:
+        linear-gradient(var(--line-2), var(--line-2)) 0 0 / 100% 1px no-repeat,
+        repeating-linear-gradient(90deg, var(--text-3) 0 1px, transparent 1px 2.5rem) 0 0 / 100% 0.5rem no-repeat,
+        repeating-linear-gradient(90deg, var(--line-2) 0 1px, transparent 1px 0.5rem) 0 0 / 100% 0.25rem no-repeat;
+}
+/* 細い区切り */
+.k-hairline { height: 1px; border: 0; background: var(--line); }
+/* 切り取り線 */
+.k-perf { height: 1px; border: 0; background: repeating-linear-gradient(90deg, var(--line-2) 0 0.4rem, transparent 0.4rem 0.7rem); }
+
+/* ---------- トンボ（常に見せる） ---------- */
+/* 要素の四隅の内側に L 字の印を刷る。kit.css の `.k-tombo` は外側に、選んだときだけ出る */
+.k-crop { position: relative; }
+.k-crop::before {
+    content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 2;
+    --c: var(--crop-c, var(--text-3)); --l: var(--crop-len, 1.1rem); --w: 2px;
+    background-repeat: no-repeat;
+    background-image:
+        linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)),
+        linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)),
+        linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)),
+        linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c));
+    background-size: var(--l) var(--w), var(--w) var(--l), var(--l) var(--w), var(--w) var(--l),
+                     var(--l) var(--w), var(--w) var(--l), var(--l) var(--w), var(--w) var(--l);
+    background-position: left top, left top, right top, right top, left bottom, left bottom, right bottom, right bottom;
+}
+
+/* ---------- 見当の印 ---------- */
+/* 丸に十字の見当の印。飾りではなく、位置の基準を示す所に置く */
+.k-regmark {
+    --s: 1.1rem; --c: var(--text-3);
+    display: inline-block; width: var(--s); height: var(--s); flex: none;
+    background:
+        linear-gradient(var(--c), var(--c)) 50% 0 / 1px 100% no-repeat,
+        linear-gradient(var(--c), var(--c)) 0 50% / 100% 1px no-repeat,
+        radial-gradient(circle, transparent calc(var(--s) * 0.28), var(--c) calc(var(--s) * 0.28 + 0.5px), var(--c) calc(var(--s) * 0.28 + 1.5px), transparent calc(var(--s) * 0.28 + 2px));
+}
+
+/* ---------- カラーバー ---------- */
+/* 紙の端に刷る色の帯。版ずれの 3 色・墨・特色を並べる */
+.k-colorbar { display: inline-grid; grid-auto-flow: column; gap: 2px; height: 0.45rem; }
+.k-colorbar i { width: 0.9rem; }
+.k-colorbar i:nth-child(1) { background: var(--reg-c); }
+.k-colorbar i:nth-child(2) { background: var(--reg-m); }
+.k-colorbar i:nth-child(3) { background: var(--reg-y); }
+.k-colorbar i:nth-child(4) { background: var(--text); }
+.k-colorbar i:nth-child(5) { background: var(--k-spot); }
+
+/* ---------- スラッグ ---------- */
+/* 刷り位置の注記。版・日付・版数など、本文の外の情報を小さく等幅で書く */
+.k-slug {
+    display: flex; flex-wrap: wrap; gap: 0.3rem 0.9rem; align-items: center;
+    font: 500 0.68rem/1.4 var(--f-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-3);
+}
+.k-slug b { color: var(--k-spot); font-weight: 600; }
+
+/* ---------- 版ずれの文字 ---------- */
+/* シアンとマゼンタの版が少しずれた文字。大きな見出しだけに使う */
+.k-misreg { text-shadow: -0.04em 0 0 color-mix(in srgb, var(--reg-c) 70%, transparent), 0.04em 0.02em 0 color-mix(in srgb, var(--reg-m) 70%, transparent); }
+
+/* ---------- 特色の札 ---------- */
+/* 特色のベタに白抜きの文字。状態や区分の小さな札 */
+.k-tag {
+    display: inline-grid; grid-auto-flow: column; align-items: center; gap: 0.25rem;
+    padding: 0.15rem 0.45rem; background: var(--k-spot); color: var(--k-spot-ink);
+    font: 700 0.7rem/1.3 var(--f-mono); letter-spacing: 0.08em;
+}
+.k-tag.line { background: transparent; color: var(--text-2); box-shadow: inset 0 0 0 1px var(--line-2); }
+.k-tag.ok { background: var(--ok); color: #06140c; }
+.k-tag.warn { background: var(--warn); color: #1d1300; }
+.k-tag.danger { background: var(--danger); color: #fff; }

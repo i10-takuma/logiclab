@@ -1,0 +1,408 @@
+/*
+ * kit.css — 部品の見た目（見当）。
+ *
+ * 名前はすべて `k-` で始める。使う側の CSS の名前（.btn・.chip など）とぶつけない。
+ * 大きさは rem。根の文字の大きさを `--ui-scale` で掛けて、全体を拡大縮小する（tokens.css）。
+ * 色と動きは tokens.css の変数。特色は `--k-spot`。
+ * 動きの型 `k-feed` は motion.css にある。tokens.css・kit.css・motion.css の順に読む。
+ */
+
+/* ---------- トンボ（四隅の見当の印） ---------- */
+/* 要素の四隅に L 字の印を刷る。`--t-len` で長さ、`--t-gap` で要素からの距離 */
+.k-tombo { position: relative; }
+.k-tombo::after {
+    content: ''; position: absolute; pointer-events: none;
+    inset: calc(-1 * var(--t-gap, 0.35rem));
+    --l: var(--t-len, 0.6rem); --w: var(--t-w, 2px); --c: var(--t-c, var(--k-spot));
+    background:
+        linear-gradient(var(--c), var(--c)) 0 0 / var(--l) var(--w), linear-gradient(var(--c), var(--c)) 0 0 / var(--w) var(--l),
+        linear-gradient(var(--c), var(--c)) 100% 0 / var(--l) var(--w), linear-gradient(var(--c), var(--c)) 100% 0 / var(--w) var(--l),
+        linear-gradient(var(--c), var(--c)) 0 100% / var(--l) var(--w), linear-gradient(var(--c), var(--c)) 0 100% / var(--w) var(--l),
+        linear-gradient(var(--c), var(--c)) 100% 100% / var(--l) var(--w), linear-gradient(var(--c), var(--c)) 100% 100% / var(--w) var(--l);
+    background-repeat: no-repeat;
+    opacity: 0; scale: 1.18;
+    transition: opacity var(--m-fast), scale var(--m-base) var(--e-snap);
+}
+.k-tombo.on::after, .k-tombo:focus-within::after { opacity: 1; scale: 1; }
+
+/* ---------- ボタン ---------- */
+.k-btn {
+    --h: 2.4rem;
+    height: var(--h); min-width: var(--h);
+    display: inline-grid; grid-auto-flow: column; place-items: center; place-content: center; gap: 0.4rem;
+    padding: 0 0.9rem; box-sizing: border-box;
+    border: 0; border-radius: 0; cursor: pointer;
+    background: var(--k-paper-3); color: var(--text);
+    font: 700 0.86rem/1 var(--f-body); letter-spacing: 0.03em; white-space: nowrap;
+    box-shadow: var(--k-press);
+    transition: background var(--m-fast), color var(--m-fast), translate var(--m-fast) var(--e-out), box-shadow var(--m-fast);
+}
+.k-btn .material-symbols-outlined { font-size: 1.2rem; }
+.k-btn:hover { background: color-mix(in srgb, var(--k-spot) 22%, var(--k-paper-3)); }
+/* 刷版を押し当てる: 沈んで影が消える */
+.k-btn:active { translate: 0 2px; box-shadow: 0 0 0 transparent; }
+.k-btn:focus-visible { outline: 2px solid var(--k-spot); outline-offset: 2px; }
+.k-btn:disabled { opacity: 0.4; cursor: default; }
+.k-btn.spot { background: var(--k-spot); color: var(--k-spot-ink); }
+.k-btn.spot:hover { background: color-mix(in srgb, var(--k-spot) 82%, #fff); }
+.k-btn.ghost { background: transparent; box-shadow: none; color: var(--text-2); }
+.k-btn.ghost:hover { background: var(--k-hair); color: var(--text); }
+.k-btn.icon { padding: 0; width: var(--h); }
+.k-btn.sm { --h: 1.9rem; font-size: 0.78rem; padding: 0 0.6rem; }
+.k-btn.sm.icon { padding: 0; }
+.k-btn.danger:hover { background: var(--danger); color: #fff; }
+.k-btn.wide { width: 100%; }
+
+/* ---------- 1 項目 ---------- */
+.k-set { display: grid; gap: 0.55rem; position: relative; min-width: 0; }
+.k-set[hidden] { display: none; }
+.k-set.appear { animation: k-feed var(--m-slow) var(--e-out) both; }
+.k-set-label {
+    position: relative; min-height: 1.4rem;
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.45rem;
+    font: 700 0.88rem/1.35 var(--f-body); color: var(--text-2); letter-spacing: 0.02em;
+}
+.k-set-label > span { min-width: 0; }
+/* 既定から変えた印。ラベルの左の余白に、特色の小さな正方形が弾んで出る */
+.k-set-mark { position: absolute; left: -0.85rem; top: 50%; margin-top: -0.225rem; width: 0.45rem; height: 0.45rem; background: var(--k-spot); scale: 0; transition: scale var(--m-base) var(--e-snap); }
+/* 部品がラベルを持つ項目（浮くラベルの欄）は、ラベルの行を部品の上に重ねる */
+.k-set.bare > .k-set-label { position: absolute; left: 0; right: 0; top: -1.5rem; min-height: 1.4rem; pointer-events: none; }
+.k-set.bare > .k-set-label .k-set-mark { top: calc(1.5rem + 1.65rem); }
+.k-set.bare > .k-set-label .k-set-reset { pointer-events: auto; }
+.k-set.changed .k-set-mark { scale: 1; }
+.k-set.changed .k-set-label { color: var(--text); }
+.k-set-reset {
+    border: 0; background: transparent; color: var(--text-3); cursor: pointer;
+    font: 600 0.72rem var(--f-body); padding: 0.15rem 0.35rem; opacity: 0;
+    display: inline-grid; grid-auto-flow: column; align-items: center; gap: 0.2rem;
+    transition: opacity var(--m-fast), color var(--m-fast);
+}
+.k-set-reset .material-symbols-outlined { font-size: 0.95rem; }
+.k-set.changed:hover .k-set-reset, .k-set.changed:focus-within .k-set-reset { opacity: 1; }
+.k-set-reset:focus-visible { opacity: 1; outline: 2px solid var(--k-spot); }
+.k-set-reset:hover { color: var(--k-spot); }
+/* 注。項目を指すかフォーカスすると、欄外の注のように下へ開く */
+.k-set-note {
+    font: 400 0.8rem/1.65 var(--f-body); color: var(--text-3);
+    display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--m-base) var(--e-out);
+}
+.k-set-note > div { overflow: hidden; }
+.k-set:hover .k-set-note, .k-set:focus-within .k-set-note, .k-set.hit .k-set-note { grid-template-rows: 1fr; }
+/* 上書きの出どころ */
+.k-set-src { font: 500 0.72rem var(--f-mono); color: var(--text-3); letter-spacing: 0.04em; display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+.k-set-src b { color: var(--k-spot); font-weight: 600; }
+.k-set-src button { border: 0; background: none; padding: 0; color: var(--text-2); text-decoration: underline; cursor: pointer; font: inherit; }
+/* 検索で飛んできた項目 */
+.k-set.hit { animation: k-hit 1.8s var(--e-out) both; }
+@keyframes k-hit {
+    0%, 35% { box-shadow: 0 0 0 0.5rem color-mix(in srgb, var(--k-spot) 22%, transparent); background: color-mix(in srgb, var(--k-spot) 22%, transparent); }
+    100% { box-shadow: 0 0 0 0.5rem transparent; background: transparent; }
+}
+
+/* ---------- 文字の欄（浮くラベル） ---------- */
+.k-field { position: relative; display: block; }
+.k-field input, .k-field textarea {
+    width: 100%; box-sizing: border-box; display: block;
+    padding: 1.35rem 0.9rem 0.5rem; min-height: 3.3rem;
+    border: 0; border-radius: 0; outline: none;
+    background: var(--k-paper-3); color: var(--text);
+    font: 500 1rem/1.4 var(--f-body);
+    transition: background var(--m-fast);
+}
+.k-field.mono input, .k-field.mono textarea { font-family: var(--f-mono); }
+.k-field.nolabel input, .k-field.nolabel textarea { padding-top: 0.85rem; padding-bottom: 0.85rem; }
+.k-field textarea { resize: vertical; line-height: 1.7; min-height: 6rem; }
+.k-field input:hover, .k-field textarea:hover { background: color-mix(in srgb, var(--text) 4%, var(--k-paper-3)); }
+.k-field > .k-fl {
+    position: absolute; left: 0.9rem; top: 1.05rem;
+    font: 500 1rem/1.2 var(--f-body); color: var(--text-3);
+    transform-origin: 0 0; pointer-events: none; white-space: nowrap;
+    transition: translate var(--m-base) var(--e-out), scale var(--m-base) var(--e-out), color var(--m-fast);
+}
+.k-field input:focus ~ .k-fl, .k-field input:not(:placeholder-shown) ~ .k-fl,
+.k-field textarea:focus ~ .k-fl, .k-field textarea:not(:placeholder-shown) ~ .k-fl {
+    translate: 0 -0.62rem; scale: 0.72; color: var(--text-2);
+}
+.k-field input:focus ~ .k-fl, .k-field textarea:focus ~ .k-fl { color: var(--k-spot); }
+/* 例文は、押さえてラベルが上がってから出す。出したままだと、欄の中のラベルと重なる */
+.k-field input::placeholder, .k-field textarea::placeholder { color: transparent; transition: color var(--m-fast); }
+.k-field input:focus::placeholder, .k-field textarea:focus::placeholder { color: var(--text-3); }
+/* 刷りの線。押さえると左から特色が走る */
+.k-field > .k-ink {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--k-spot);
+    scale: 0 1; transform-origin: 0 50%; transition: scale var(--m-base) var(--e-out); pointer-events: none;
+}
+.k-field:focus-within > .k-ink { scale: 1 1; }
+.k-field .k-suffix { position: absolute; right: 0.9rem; top: 50%; translate: 0 -50%; color: var(--text-3); font: 500 0.8rem var(--f-mono); pointer-events: none; }
+
+/* ---------- 刷版の選択（2〜4 択） ---------- */
+.k-seg {
+    position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
+    background: var(--k-paper-3); padding: 0.22rem; gap: 0.22rem; isolation: isolate;
+}
+.k-seg button {
+    position: relative; z-index: 1; min-height: 2.5rem; padding: 0.35rem 0.55rem; min-width: 0;
+    display: grid; grid-auto-flow: column; place-content: center; align-items: center; gap: 0.4rem;
+    border: 0; background: transparent; color: var(--text-2); cursor: pointer;
+    font: 700 0.86rem/1.25 var(--f-body); transition: color var(--m-base);
+}
+.k-seg button > span:last-child { overflow: hidden; text-overflow: ellipsis; }
+.k-seg button .material-symbols-outlined { font-size: 1.15rem; }
+.k-seg button:hover { color: var(--text); }
+.k-seg button[aria-checked='true'] { color: var(--k-spot-ink); }
+.k-seg button:focus-visible { outline: 2px solid var(--text); outline-offset: -4px; }
+.k-seg .k-plate {
+    position: absolute; z-index: 0; top: 0.22rem; bottom: 0.22rem; left: 0; width: 0;
+    background: var(--k-spot);
+    transition: translate var(--m-slow) var(--e-snap), width var(--m-slow) var(--e-snap);
+}
+.k-seg .k-plate.still { transition: none; }
+/* 刷り: 版が止まる瞬間、明るい帯が走る */
+.k-seg .k-plate::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.45) 50%, transparent 70%) -120% 0 / 60% 100% no-repeat;
+}
+.k-seg .k-plate.sheen::after { animation: k-sheen 560ms var(--e-out); }
+@keyframes k-sheen { to { background-position: 220% 0; } }
+/* 縦に積む形（選択肢の名前が長いとき） */
+.k-seg.stack { grid-auto-flow: row; grid-auto-rows: auto; }
+.k-seg.stack button { place-content: center start; text-align: left; }
+.k-seg.stack .k-plate { top: 0; bottom: auto; left: 0.22rem; right: 0.22rem; width: auto; transition: translate var(--m-slow) var(--e-snap), height var(--m-slow) var(--e-snap); }
+
+/* ---------- 一覧から選ぶ ---------- */
+.k-pick {
+    width: 100%; min-height: 3rem; box-sizing: border-box;
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.5rem;
+    padding: 0 0.6rem 0 0.9rem; border: 0; cursor: pointer; text-align: left;
+    background: var(--k-paper-3); color: var(--text); font: 600 0.95rem var(--f-body);
+    transition: background var(--m-fast);
+}
+.k-pick:hover { background: color-mix(in srgb, var(--text) 4%, var(--k-paper-3)); }
+.k-pick:focus-visible { outline: 2px solid var(--k-spot); outline-offset: 2px; }
+.k-pick .k-pick-val { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.k-pick .k-pick-val small { color: var(--text-3); font: 500 0.75rem var(--f-mono); margin-left: 0.4rem; }
+.k-pick .material-symbols-outlined { color: var(--text-3); transition: rotate var(--m-base) var(--e-out); }
+.k-pick[aria-expanded='true'] .material-symbols-outlined { rotate: 180deg; color: var(--k-spot); }
+.k-pop {
+    position: fixed; z-index: 1000; box-sizing: border-box;
+    min-width: 14rem; max-height: min(24rem, 60vh);
+    display: grid; grid-template-rows: auto minmax(0, 1fr);
+    background: color-mix(in srgb, var(--k-paper) 94%, transparent);
+    backdrop-filter: blur(18px) saturate(1.3);
+    box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.85), 0 0 0 1px var(--k-hair);
+    animation: k-pop-in var(--m-base) var(--e-out) both; transform-origin: top center;
+}
+.k-pop.up { transform-origin: bottom center; }
+@keyframes k-pop-in { from { opacity: 0; clip-path: inset(0 0 100% 0); } to { opacity: 1; clip-path: inset(0 0 0 0); } }
+.k-pop.up { animation-name: k-pop-in-up; }
+@keyframes k-pop-in-up { from { opacity: 0; clip-path: inset(100% 0 0 0); } to { opacity: 1; clip-path: inset(0 0 0 0); } }
+.k-pop .k-field { margin: 0.4rem; }
+.k-pop .k-field input { min-height: 2.5rem; padding: 0.55rem 0.7rem; font-size: 0.9rem; }
+.k-pop-list { overflow: auto; padding: 0.3rem; scrollbar-width: thin; }
+.k-opt {
+    display: grid; grid-template-columns: 1.2rem minmax(0, 1fr); gap: 0.5rem; align-items: start;
+    padding: 0.55rem 0.6rem; cursor: pointer; color: var(--text-2); font: 500 0.9rem/1.4 var(--f-body);
+}
+.k-opt .material-symbols-outlined { font-size: 1.05rem; color: transparent; }
+.k-opt[aria-selected='true'] .material-symbols-outlined { color: var(--k-spot); }
+.k-opt small { display: block; color: var(--text-3); font-size: 0.75rem; margin-top: 0.15rem; }
+.k-opt.active { background: var(--k-spot); color: #fff; }
+.k-opt.active small { color: rgba(255, 255, 255, 0.85); }
+.k-opt.active[aria-selected='true'] .material-symbols-outlined { color: #fff; }
+.k-opt mark { background: none; color: var(--k-spot); font-weight: 900; }
+.k-opt.active mark { color: #fff; text-decoration: underline; }
+.k-pop-empty { padding: 0.8rem; color: var(--text-3); font-size: 0.85rem; }
+
+/* ---------- 数を上下する ---------- */
+.k-step { display: grid; grid-template-columns: 2.8rem minmax(0, 1fr) 2.8rem; background: var(--k-paper-3); height: 3rem; }
+.k-step button { border: 0; background: transparent; color: var(--text-2); cursor: pointer; font-size: 1.2rem; display: grid; place-items: center; transition: background var(--m-fast), color var(--m-fast); }
+.k-step button:hover { background: var(--k-hair); color: var(--text); }
+.k-step button:active { background: var(--k-spot); color: #fff; }
+.k-step button:disabled { opacity: 0.22; cursor: default; background: transparent; color: var(--text-2); }
+.k-step button:focus-visible { outline: 2px solid var(--k-spot); outline-offset: -2px; }
+.k-step .k-step-val { display: grid; grid-auto-flow: column; place-content: center; align-items: center; gap: 0.35rem; overflow: hidden; outline: none; }
+.k-step .k-step-val:focus-visible { box-shadow: inset 0 -2px 0 var(--k-spot); }
+.k-step .k-unit { font: 500 0.78rem var(--f-mono); color: var(--text-3); }
+.k-bars { display: inline-flex; gap: 3px; margin-left: 0.3rem; }
+.k-bars i { width: 0.8rem; height: 0.32rem; background: var(--k-hair); transition: background var(--m-base) var(--e-out); }
+.k-bars i.on { background: var(--k-spot); }
+/* 数字は 1 桁ずつ回る（オドメーター） */
+.k-odo { display: inline-flex; font: 600 1.3rem/1 var(--f-mono); height: 1.3rem; overflow: hidden; font-variant-numeric: tabular-nums; }
+.k-odo .k-d { display: inline-block; height: 1.3rem; overflow: hidden; }
+.k-odo .k-d > span { display: grid; transition: translate var(--m-slow) var(--e-snap); }
+.k-odo .k-d > span > i { font-style: normal; height: 1.3rem; display: block; text-align: center; }
+.k-odo .k-sym { display: inline-block; height: 1.3rem; }
+
+/* ---------- 1 行の数値欄 ---------- */
+.k-num {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center;
+    height: 3rem; box-sizing: border-box; background: var(--k-paper-3); color: var(--text);
+    box-shadow: inset 0 -1px 0 var(--k-hair); transition: background var(--m-fast), box-shadow var(--m-fast);
+}
+.k-num:hover { background: color-mix(in srgb, var(--text) 4%, var(--k-paper-3)); }
+.k-num:focus-within { box-shadow: inset 0 -2px 0 var(--k-spot); }
+.k-num input {
+    min-width: 0; width: 100%; height: 100%; box-sizing: border-box; border: 0; outline: none; background: transparent; color: inherit;
+    padding: 0 0.5rem; font: 600 1rem var(--f-mono); font-variant-numeric: tabular-nums; appearance: textfield;
+}
+.k-num-pre { padding-left: 0.6rem; font: 600 0.8rem var(--f-mono); color: var(--text-3); user-select: none; white-space: nowrap; }
+.k-num-pre:empty { padding: 0; }
+.k-num.scrub .k-num-pre { cursor: ew-resize; }
+.k-num.scrub .k-num-pre:hover, .k-num.dragging .k-num-pre { color: var(--k-spot); }
+.k-num-unit { padding-right: 0.6rem; font: 500 0.72rem var(--f-mono); color: var(--text-3); white-space: nowrap; pointer-events: none; }
+.k-num-unit:empty { padding: 0; }
+.k-num.mixed input { color: var(--text-3); }
+.k-num.disabled { opacity: 0.45; }
+.k-num-spin { display: grid; grid-template-rows: 1fr 1fr; align-self: stretch; width: 1.5rem; box-shadow: inset 1px 0 0 var(--k-hair); }
+.k-num-step {
+    display: grid; place-items: center; min-height: 0; padding: 0; border: 0; background: transparent; color: var(--text-3); cursor: pointer;
+}
+.k-num-step .material-symbols-outlined { font-size: 1rem; line-height: 1; }
+.k-num-step:hover { background: color-mix(in srgb, var(--text) 8%, transparent); color: var(--text); }
+.k-num-step:active { background: var(--k-spot); color: #fff; }
+.k-num.disabled .k-num-step { pointer-events: none; }
+
+/* ---------- 複数を押せる刷版 ---------- */
+.k-flags { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.22rem; background: var(--k-paper-3); padding: 0.22rem; }
+.k-flags button {
+    min-height: 2.5rem; min-width: 0; padding: 0.35rem 0.55rem; border: 0; cursor: pointer;
+    display: grid; grid-auto-flow: column; place-content: center; align-items: center; gap: 0.35rem;
+    background: transparent; color: var(--text-2); font: 700 0.86rem/1.25 var(--f-body);
+    transition: background var(--m-base), color var(--m-base);
+}
+.k-flags button .material-symbols-outlined { font-size: 1.15rem; }
+.k-flags button:hover { color: var(--text); }
+.k-flags button[aria-pressed='true'] { background: var(--k-spot); color: var(--k-spot-ink); }
+.k-flags button:focus-visible { outline: 2px solid var(--text); outline-offset: -4px; }
+.k-flags .k-flags-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* ---------- 目盛り ---------- */
+.k-ruler { display: grid; gap: 0.2rem; --p: 50%; }
+.k-ruler-read { display: flex; justify-content: flex-end; align-items: baseline; gap: 0.3rem; margin-top: -1.75rem; pointer-events: none; }
+.k-ruler-read .k-odo { font-size: 1.15rem; height: 1.15rem; }
+.k-ruler-read .k-odo .k-d, .k-ruler-read .k-odo .k-d > span > i, .k-ruler-read .k-odo .k-sym { height: 1.15rem; }
+.k-ruler-read .k-unit { font: 500 0.75rem var(--f-mono); color: var(--text-3); }
+.k-ruler-track { position: relative; height: 2.6rem; cursor: pointer; touch-action: none; outline: none; }
+.k-ruler-track .k-base { position: absolute; left: 0; right: 0; top: 50%; height: 0.35rem; translate: 0 -50%; background: var(--k-paper-3); }
+.k-ruler-track .k-fill { position: absolute; left: 0; width: var(--p); top: 50%; height: 0.35rem; translate: 0 -50%; background: var(--k-spot); }
+.k-ruler-track .k-ticks {
+    position: absolute; left: 0; right: 0; bottom: 0.05rem; height: 0.45rem; opacity: 0.7;
+    background:
+        repeating-linear-gradient(90deg, var(--text-3) 0 1px, transparent 1px calc(10% - 0.1px)),
+        repeating-linear-gradient(90deg, var(--k-hair) 0 1px, transparent 1px calc(2% - 0.02px));
+    background-size: 100% 100%, 100% 50%; background-repeat: no-repeat; background-position: 0 0, 0 100%;
+}
+.k-ruler-track .k-default { position: absolute; left: var(--d); top: 0.35rem; width: 2px; height: 0.45rem; background: var(--text-3); translate: -50% 0; }
+.k-ruler-track .k-knob {
+    position: absolute; left: var(--p); top: 50%; width: 0.9rem; height: 1.6rem; translate: -50% -50%;
+    background: var(--text); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+    transition: scale var(--m-fast) var(--e-out), height var(--m-fast) var(--e-out), background var(--m-fast);
+}
+.k-ruler-track:hover .k-knob, .k-ruler-track:focus-visible .k-knob { height: 2rem; }
+.k-ruler-track.dragging .k-knob { scale: 1.12; background: var(--k-spot); }
+.k-ruler-track:focus-visible .k-base { outline: 2px solid var(--k-spot); outline-offset: 3px; }
+.k-ruler-track .k-tip {
+    position: absolute; left: var(--p); bottom: calc(100% - 0.2rem); translate: -50% 0.3rem;
+    background: var(--k-spot); color: #fff; font: 600 0.78rem var(--f-mono); padding: 0.25rem 0.45rem;
+    opacity: 0; pointer-events: none; white-space: nowrap;
+    transition: opacity var(--m-fast), translate var(--m-base) var(--e-snap);
+}
+.k-ruler-track.dragging .k-tip { opacity: 1; translate: -50% 0; }
+
+/* 速さの段（長さの項目） */
+.k-speed { display: grid; gap: 0.5rem; }
+.k-speed details summary { list-style: none; cursor: pointer; font: 600 0.74rem var(--f-body); color: var(--text-3); width: max-content; }
+.k-speed details summary::-webkit-details-marker { display: none; }
+.k-speed details summary:hover { color: var(--text); }
+.k-speed details[open] summary { color: var(--k-spot); }
+.k-speed details > .k-ruler { margin-top: 2rem; }
+
+/* ---------- 色 ---------- */
+.k-swatches { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+.k-swatch {
+    width: 2.1rem; height: 2.1rem; border: 0; padding: 0; cursor: pointer; background: var(--c); position: relative;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+    transition: scale var(--m-base) var(--e-snap);
+    --t-gap: 0.28rem; --t-len: 0.45rem; --t-w: 1.5px; --t-c: var(--text);
+}
+.k-swatch:hover { scale: 1.1; }
+.k-swatch[aria-checked='true'] { scale: 1.08; }
+.k-swatch[aria-checked='true']::after { opacity: 1; scale: 1; }
+.k-swatch:focus-visible { outline: 2px solid var(--k-spot); outline-offset: 3px; }
+.k-swatch.free { background: conic-gradient(from 0deg, #f44, #fd4, #4f7, #4ef, #45f, #f4d, #f44); }
+
+.k-hex { font: 500 0.78rem var(--f-mono); color: var(--text-3); margin-left: 0.3rem; min-width: 4.6rem; }
+
+/* ---------- 切り替え ---------- */
+.k-toggle { display: inline-grid; grid-template-columns: auto auto; align-items: center; gap: 0.75rem; cursor: pointer; border: 0; background: none; padding: 0; color: inherit; font: inherit; justify-self: start; }
+.k-toggle .k-track { width: 3.2rem; height: 1.7rem; background: var(--k-paper-3); position: relative; transition: background var(--m-base); }
+.k-toggle .k-thumb { position: absolute; top: 0.2rem; left: 0.2rem; width: 1.3rem; height: 1.3rem; background: var(--text-3);
+    transition: translate var(--m-slow) var(--e-snap), background var(--m-base); }
+.k-toggle[aria-checked='true'] .k-track { background: var(--k-spot); }
+.k-toggle[aria-checked='true'] .k-thumb { translate: 1.5rem 0; background: #fff; }
+.k-toggle .k-state { font: 700 0.88rem var(--f-body); color: var(--text-2); min-width: 4rem; text-align: left; }
+.k-toggle[aria-checked='true'] .k-state { color: var(--text); }
+.k-toggle:focus-visible { outline: 2px solid var(--k-spot); outline-offset: 3px; }
+
+/* ---------- 語の並び ---------- */
+.k-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; background: var(--k-paper-3); padding: 0.45rem; min-height: 3rem; box-sizing: border-box; }
+.k-chip {
+    display: inline-grid; grid-auto-flow: column; align-items: center; gap: 0.4rem;
+    padding: 0.35rem 0.35rem 0.35rem 0.55rem; background: var(--k-paper-2); font: 600 0.88rem var(--f-body);
+    animation: k-chip-in var(--m-base) var(--e-snap) both;
+}
+.k-chip .k-no { font: 600 0.66rem var(--f-mono); color: var(--k-spot); }
+.k-chip [contenteditable] { outline: none; min-width: 1rem; }
+.k-chip [contenteditable]:focus { box-shadow: 0 2px 0 var(--k-spot); }
+.k-chip button { border: 0; background: transparent; color: var(--text-3); cursor: pointer; padding: 0; display: grid; }
+.k-chip button:hover { color: var(--danger); }
+.k-chips .k-chip-add { border: 0; background: transparent; color: var(--text-3); cursor: pointer; padding: 0.3rem 0.5rem; font: 600 0.82rem var(--f-body); display: inline-grid; grid-auto-flow: column; gap: 0.2rem; align-items: center; }
+.k-chips .k-chip-add:hover { color: var(--k-spot); }
+@keyframes k-chip-in { from { scale: 0.6; opacity: 0; } }
+
+/* ---------- 見て選ぶ札 ---------- */
+.k-proofs { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: 0.9rem; }
+.k-proof {
+    position: relative; border: 0; padding: 0; background: var(--k-paper-2); color: var(--text-2); cursor: pointer;
+    display: grid; grid-template-rows: 6rem auto; text-align: left; min-width: 0;
+    transition: translate var(--m-base) var(--e-out), box-shadow var(--m-base), background var(--m-base), color var(--m-base);
+    --t-gap: 0.45rem;
+}
+.k-proof:hover { translate: 0 -3px; box-shadow: 0 16px 30px -18px rgba(0, 0, 0, 0.9); color: var(--text); }
+/* 見本の中は押す先にしない。押した瞬間に見本を組み直すので、中の要素を押すと click が札に届かない */
+.k-proof .k-proof-stage { pointer-events: none; }
+.k-proof .k-proof-stage { position: relative; overflow: hidden; background:
+    radial-gradient(color-mix(in srgb, var(--text) 7%, transparent) 1px, transparent 1.2px) 0 0 / 5px 5px, var(--k-paper); }
+.k-proof .k-proof-cap { padding: 0.55rem 0.7rem 0.6rem; font: 700 0.86rem/1.3 var(--f-body); display: grid; gap: 0.1rem; }
+.k-proof .k-proof-cap small { font: 500 0.7rem/1.4 var(--f-body); color: var(--text-3); }
+.k-proof[aria-checked='true'] { background: var(--k-spot); color: #fff; }
+.k-proof[aria-checked='true'] .k-proof-cap small { color: rgba(255, 255, 255, 0.8); }
+.k-proof[aria-checked='true']::after { opacity: 1; scale: 1; }
+.k-proof:focus-visible { outline: 2px solid var(--k-spot); outline-offset: 3px; }
+
+/* ---------- 3 つを巡る升（権限） ---------- */
+.k-tri { border: 0; cursor: pointer; font: 700 0.8rem var(--f-body); display: grid; place-items: center; min-height: 2.6rem; width: 100%;
+    transition: background var(--m-base), color var(--m-base); }
+.k-tri[data-v='yes'] { background: var(--k-spot); color: #fff; }
+.k-tri[data-v='own'] { background: color-mix(in srgb, var(--k-spot) 26%, var(--k-paper-2)); color: var(--text); }
+.k-tri[data-v='no'] { background: var(--k-paper-2); color: var(--text-3); }
+.k-tri.flip { animation: k-flip var(--m-base) var(--e-snap); }
+.k-tri:disabled { cursor: default; opacity: 0.55; }
+@keyframes k-flip { 0% { scale: 1 1; } 40% { scale: 1 0.15; } 100% { scale: 1 1; } }
+.k-tri:focus-visible { outline: 2px solid var(--text); outline-offset: -4px; }
+
+/* ---------- 畳む ---------- */
+.k-more { display: grid; }
+.k-more > summary {
+    list-style: none; cursor: pointer; width: max-content;
+    display: inline-grid; grid-auto-flow: column; align-items: center; gap: 0.35rem;
+    padding: 0.45rem 0.7rem 0.45rem 0.5rem; background: transparent; color: var(--text-2);
+    font: 700 0.82rem var(--f-body); transition: color var(--m-fast), background var(--m-fast);
+}
+.k-more > summary::-webkit-details-marker { display: none; }
+.k-more > summary:hover { color: var(--text); background: var(--k-hair); }
+.k-more > summary .material-symbols-outlined { transition: rotate var(--m-base) var(--e-out); }
+.k-more[open] > summary .material-symbols-outlined { rotate: 90deg; color: var(--k-spot); }
+.k-more > summary small { font: 500 0.7rem var(--f-mono); color: var(--text-3); }
+.k-more-body { padding: 1rem 0 0.2rem; }
+.k-more[open] > .k-more-body { animation: k-feed var(--m-slow) var(--e-out) both; }
