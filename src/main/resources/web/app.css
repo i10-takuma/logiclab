@@ -97,7 +97,6 @@ svg.sch .ghost * { stroke: var(--k-spot); fill: none; stroke-width: 2; vector-ef
 svg.sch .ghost .box { fill: var(--accent-soft); stroke-dasharray: 4 3; }
 svg.sch .ghost image { opacity: 0.6; }
 svg.sch .ghost image.pv { opacity: 0.5; }
-:root:not([data-theme="light"]) svg.sch .ghost image.pv { filter: invert(1) hue-rotate(180deg); }
 svg.sch .ghost .cur { fill: var(--k-spot); }
 
 /* ---------- 真理値表 ---------- */
@@ -190,9 +189,7 @@ svg.venn text .sub { font-size: 11px; font-style: normal; }
 .acts .k-seg button span, .tbar .k-seg button span { white-space: nowrap; }
 
 /* ---------- 暗い表示 ---------- */
-/* 部品の絵はサーバが黒い線で描く。暗い地では明度を反転し、色相は戻して信号の色を保つ */
-:root:not([data-theme="light"]) svg.sch image,
-:root:not([data-theme="light"]) .part img { filter: invert(1) hue-rotate(180deg); }
+/* 回路図の部品の絵・置く前の影の絵・部品の一覧のアイコンは、サーバが暗い表示用に描く(灰色の画素だけを反転し、LED の色は変えない) */
 :root:not([data-theme="light"]) .part.on img { filter: none; }
 :root:not([data-theme="light"]) svg.sch .wires .v1 { stroke: #2ec4a0; }
 :root:not([data-theme="light"]) svg.sch .wires .v0 { stroke: #f0b429; }

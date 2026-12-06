@@ -68,6 +68,8 @@ export class CircuitView {
         host.appendChild(this.hint);
         this.bind();
         new ResizeObserver(() => this.render()).observe(host);
+        // 明暗を切り替えたら、部品の絵を暗い表示用(または明るい表示用)に取り直す
+        new MutationObserver(() => this.render()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     }
 
     // ---------- 状態 ----------
@@ -402,10 +404,11 @@ export class CircuitView {
 
         // 部品の絵。絵を差し替えるときは、読み込みが終わってから替えて、ちらつきを防ぐ
         const sc = this.imgScale();
+        const dark = document.documentElement.dataset.theme !== 'light';
         const live = new Set();
         for (const c of this.doc.comps) {
             live.add(c.id);
-            const href = `/api/img?id=${c.id}&s=${sc}&rv=${c.rv}&b=${this.doc.boot}`;
+            const href = `/api/img?id=${c.id}&s=${sc}&rv=${c.rv}&b=${this.doc.boot}&t=${dark ? 'd' : 'l'}`;
             let node = this.imgs.get(c.id);
             if (!node) {
                 node = el('image', { preserveAspectRatio: 'none' });

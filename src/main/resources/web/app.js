@@ -30,7 +30,7 @@ const FAVORITES = [
     { lib: 'I/O', tool: 'LED', label: 'LED' },
 ];
 
-const iconUrl = (lib, tool) => `/api/icon?lib=${encodeURIComponent(lib)}&tool=${encodeURIComponent(tool)}`;
+const iconUrl = (lib, tool) => `/api/icon?lib=${encodeURIComponent(lib)}&tool=${encodeURIComponent(tool)}&t=${isDark() ? 'd' : 'l'}`;
 
 // ---------- 状態 ----------
 
@@ -332,6 +332,8 @@ function applyTheme() {
     if (t === 'light') document.documentElement.dataset.theme = 'light';
     else delete document.documentElement.dataset.theme;
     if (app.themeBtn) app.themeBtn.firstChild.textContent = isDark() ? 'light_mode' : 'dark_mode';
+    // 部品の一覧のアイコンを、切り替えた明暗用に取り直す
+    if (app.state) renderParts();
 }
 
 const isDark = () => document.documentElement.dataset.theme !== 'light';
@@ -585,7 +587,7 @@ function placeTool(p) {
     const tool = { kind: 'place', key: p.key ?? `${p.lib}/${p.tool}`, lib: p.lib, tool: p.tool, attrs, icon: iconUrl(p.lib, p.tool), label: p.label };
     view.setTool(tool);
     // 実際の大きさの絵を取りに行く。届くまではアイコンを出す
-    api('/api/preview', { lib: p.lib, tool: p.tool, attrs, s: 4 }).then((r) => {
+    api('/api/preview', { lib: p.lib, tool: p.tool, attrs, s: 4, dark: isDark() }).then((r) => {
         if (!r.error && view.tool === tool) { tool.preview = r; view.render(); }
     });
 }

@@ -695,16 +695,16 @@ final class Session {
 
   // ---------- rendering ----------
 
-  byte[] componentImage(int id, double scale) throws IOException {
-    return Render.component(component(id), proj.getCircuitState(), scale);
+  byte[] componentImage(int id, double scale, boolean dark) throws IOException {
+    return Render.component(component(id), proj.getCircuitState(), scale, dark);
   }
 
   /**
    * The component a tool would place at (0, 0): its image bounds relative to the location and a
    * PNG data URL. The client draws it under the cursor before the user clicks.
    */
-  Map<String, Object> preview(String lib, String name, Map<?, ?> attrValues, double scale) throws IOException {
-    final var cacheKey = lib + "|" + name + "|" + attrValues + "|" + scale;
+  Map<String, Object> preview(String lib, String name, Map<?, ?> attrValues, double scale, boolean dark) throws IOException {
+    final var cacheKey = lib + "|" + name + "|" + attrValues + "|" + scale + "|" + dark;
     final var cached = previews.get(cacheKey);
     if (cached != null) return cached;
     final var t = tool(lib, name);
@@ -720,10 +720,10 @@ final class Session {
     m.put("img", List.of(b.getX(), b.getY(), b.getWidth(), b.getHeight()));
     byte[] png;
     try {
-      png = Render.preview(comp, scale);
+      png = Render.preview(comp, scale, dark);
     } catch (RuntimeException e) {
       // Pins, LEDs and displays store data in a circuit state even to draw; lend the current one.
-      png = Render.component(comp, proj.getCircuitState(), scale);
+      png = Render.component(comp, proj.getCircuitState(), scale, dark);
     }
     m.put("src", "data:image/png;base64," + java.util.Base64.getEncoder().encodeToString(png));
     previews.put(cacheKey, m);
@@ -733,7 +733,7 @@ final class Session {
   // Preview images by tool, attributes and scale; a tool's look does not change while it is open.
   private final Map<String, Map<String, Object>> previews = new HashMap<>();
 
-  byte[] toolIcon(String lib, String name) throws IOException {
-    return Render.icon(tool(lib, name));
+  byte[] toolIcon(String lib, String name, boolean dark) throws IOException {
+    return Render.icon(tool(lib, name), dark);
   }
 }

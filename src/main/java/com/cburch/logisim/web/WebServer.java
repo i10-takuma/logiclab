@@ -126,8 +126,8 @@ public final class WebServer {
       if (path.equals("img") || path.equals("icon")) {
         final byte[] png = run(() -> path.equals("img")
             ? session.componentImage(Integer.parseInt(query.get("id")),
-                Double.parseDouble(query.getOrDefault("s", "4")))
-            : session.toolIcon(query.get("lib"), query.get("tool")));
+                Double.parseDouble(query.getOrDefault("s", "4")), "d".equals(query.get("t")))
+            : session.toolIcon(query.get("lib"), query.get("tool"), "d".equals(query.get("t"))));
         ex.getResponseHeaders().set("Cache-Control", "max-age=3600");
         send(ex, 200, "image/png", png);
         return;
@@ -162,7 +162,7 @@ public final class WebServer {
         return session.attrsDoc(Integer.parseInt(q.get("id")));
       case "preview":
         return session.preview((String) b.get("lib"), (String) b.get("tool"), (Map<?, ?>) b.get("attrs"),
-            b.get("s") instanceof Number n ? n.doubleValue() : 4);
+            b.get("s") instanceof Number n ? n.doubleValue() : 4, Boolean.TRUE.equals(b.get("dark")));
       case "files":
         return files(q.get("dir"));
       case "open":

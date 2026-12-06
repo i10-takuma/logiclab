@@ -43,7 +43,12 @@ final class Render {
     return comp.getBounds(g).expand(MARGIN);
   }
 
-  static byte[] component(Component comp, CircuitState state, double scale) throws IOException {
+  /**
+   * Draws a component with its current state. With dark, the gray pixels (lines, text, body fills)
+   * are inverted for a dark canvas and colored pixels keep their color, so LEDs show their real
+   * color. Display parts (std.io) also keep light pixels, so a white LED stays white.
+   */
+  static byte[] component(Component comp, CircuitState state, double scale, boolean dark) throws IOException {
     final var scratch = scratchGraphics();
     final var b = visibleBounds(comp, scratch);
     scratch.dispose();
@@ -58,11 +63,29 @@ final class Render {
     ctx.setShowColor(true);
     comp.draw(ctx);
     g.dispose();
+    if (dark) toDark(img, comp.getFactory().getClass().getPackageName().equals("com.cburch.logisim.std.io"));
     return png(img);
   }
 
+  // Channel spread below which a pixel counts as gray; anti-aliased black lines stay below it.
+  private static final int GRAY_SPREAD = 24;
+
+  private static void toDark(BufferedImage img, boolean keepLight) {
+    for (var y = 0; y < img.getHeight(); y++) {
+      for (var x = 0; x < img.getWidth(); x++) {
+        final var argb = img.getRGB(x, y);
+        final var r = (argb >> 16) & 0xff;
+        final var g = (argb >> 8) & 0xff;
+        final var b = argb & 0xff;
+        if (Math.max(r, Math.max(g, b)) - Math.min(r, Math.min(g, b)) >= GRAY_SPREAD) continue;
+        if (keepLight && r + g + b >= 3 * 128) continue;
+        img.setRGB(x, y, (argb & 0xff000000) | (~argb & 0x00ffffff));
+      }
+    }
+  }
+
   /** Draws a component that is not in any circuit, so it has no simulation state to show. */
-  static byte[] preview(Component comp, double scale) throws IOException {
+  static byte[] preview(Component comp, double scale, boolean dark) throws IOException {
     final var scratch = scratchGraphics();
     final var b = visibleBounds(comp, scratch);
     scratch.dispose();
@@ -76,10 +99,11 @@ final class Render {
     ctx.setShowState(false);
     comp.draw(ctx);
     g.dispose();
+    if (dark) toDark(img, comp.getFactory().getClass().getPackageName().equals("com.cburch.logisim.std.io"));
     return png(img);
   }
 
-  static byte[] icon(AddTool tool) throws IOException {
+  static byte[] icon(AddTool tool, boolean dark) throws IOException {
     final var size = ICON_SIZE * ICON_SCALE;
     final var img = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
     final var g = smooth(img.createGraphics());
@@ -87,6 +111,7 @@ final class Render {
     final var ctx = new ComponentDrawContext(DEST, null, null, g, g);
     tool.paintIcon(ctx, 0, 0);
     g.dispose();
+    if (dark) toDark(img, false);
     return png(img);
   }
 
